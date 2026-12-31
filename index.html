@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hawaii Arcade</title>
-<meta name="claude:search" content="Hawaii Arcade is a set of six small browser games on a sunset beach: Shape Drawing, Block Stacking, Ball Merge, Line Connect, Perfect Stop and Bridge Builder. Players earn C coins that add up in one wallet. Golden sky, palm trees, hibiscus colours. Coins raise a rank and buy 500 avatar items, clothes and airships. Line Connect has a new puzzle each day. Casual mini games, stacker, number merge, flow puzzle, dress-up shop.">
+<meta name="claude:search" content="Hawaii Arcade is a set of six small browser games on a sunset beach: Shape Drawing, Block Stacking, Ball Merge, Line Connect, Perfect Stop and Bridge Builder. Players earn C coins that add up in one wallet. Golden sky, palm trees, hibiscus colours. Coins raise a rank that has no limit and buy an endless supply of avatar clothes and airships. Line Connect has a new puzzle each day. Casual mini games, stacker, number merge, flow puzzle, dress-up shop.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Nunito:wght@600;800;900&display=swap">
 <style>
 :root{--ink:#4a2410;--palm:#1f5130;--coral:#e2364a;--sun:#ffc62e;--cream:#fffaf0;--sand:#eab565}
@@ -62,7 +62,7 @@ u{display:block;height:8px;border-radius:4px;background:#efd9ae;overflow:hidden;
 .it{position:relative;background:#fff;border:3px solid #f0d9a8;border-radius:14px;padding:4px 6px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:14px;line-height:1.2}
 .it canvas{width:100%;aspect-ratio:12/10}.it b{margin-top:auto;padding-top:4px;font-weight:900;color:#8a4b00}.it.own b{color:var(--palm)}.it.sel{border-color:var(--coral)}
 .it.lock{background:#eee0c2}.it.lock canvas{opacity:.38;filter:grayscale(.7)}.it.lock b{color:#5d5040}.it svg{position:absolute;left:50%;top:24%;transform:translateX(-50%)}
-#none{grid-column:1/-1;padding:24px 4px}
+#none,#end{grid-column:1/-1;padding:24px 4px}
 @media(max-width:760px){#shop .cols{grid-template-columns:minmax(0,1fr)}#look{top:6px}#pv{aspect-ratio:14/9;object-fit:cover;object-position:50% 86%}#look>div{padding:8px 14px 12px}#look .row{margin-top:4px}#items{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}}
 </style>
 <main id="shop" hidden>
@@ -103,24 +103,34 @@ const F=(s,w=900)=>`${w} ${s}px Nunito,"Trebuchet MS",sans-serif`;
 
 /* ---------- wallet, sound ---------- */
 const KEY='hawaii-arcade';
-const num=n=>n.toLocaleString('en-US'),PER=1000,TIER=10,TOP=700; // ranks go up to 700; 1 rank per 1,000 C earned; 10 new items every 10 ranks
-/* the catalogue: 250 clothes (c0..) and 250 airships (s0..); every price is above 100 C */
+const num=n=>n.toLocaleString('en-US'),PER=1000,TIER=10,SEE=300; // 1 rank per 1,000 C earned, no limit; 10 new items every 10 ranks; ranks 300 or more ahead stay hidden
+/* clothes are c0, c1, ... and airships s0, s1, ... without end; every price is above 100 C */
 const CLOTHES=['Aloha Shirt','Hula Skirt','Surf Suit','Sundress','Beach Hoodie','Captain Coat','Explorer Vest','Royal Cape','Space Suit','Ninja Suit'],
  SHIPS=['Balloon','Blimp','Flying Canoe','Pineapple Ship','Whale Ship','Turtle Ship','Sky Galleon','Saucer','Coconut Copter','Rocket'],
  STYLES=[['Sunset','#f4574f','#ffd257'],['Lagoon','#1f8fa3','#c9f2e4'],['Hibiscus','#e2367f','#ffe07a'],['Pineapple','#f2a900','#2f6b34'],['Coconut','#7a4a20','#fff3dc'],['Palm','#2f6b34','#ffc62e'],['Coral','#ff7f66','#fff6e6'],['Moonlight','#33457e','#f6f0c8'],['Plumeria','#fff1d0','#ff9d2e'],['Mango','#ff9d2e','#c2202f'],['Orchid','#8e4fb8','#ffd3ee'],['Volcano','#43282a','#ff5a2e'],['Dolphin','#5b8fc4','#eef8ff'],['Guava','#f58aa0','#3f8a4a'],['Sea Turtle','#4f9a72','#f5e29a'],['Papaya','#ff8248','#37261a'],['Tide','#2b6fc0','#ffffff'],['Pearl','#efe6e2','#b58ad0'],['Firefly','#2c3b2a','#e9f35a'],['Reef','#12b5a5','#ff6b58'],['Kiwi','#94bf3a','#5a3a1a'],['Storm','#5a6472','#ffe14d'],['Lava','#c2202f','#ffb01e'],['Berry','#6a2350','#ff9fc4'],['Golden','#e8b21a','#fffbe0']];
-const ITEMS={};for(let k=0;k<250;k++){const t=k/5|0,j=k%5,y=k%10,q=((k/10|0)+y*7)%25;ITEMS['c'+k]={id:'c'+k,kind:'c',type:y,style:q,req:t*TIER,price:120+t*18+j*30,name:STYLES[q][0]+' '+CLOTHES[y]};ITEMS['s'+k]={id:'s'+k,kind:'s',type:y,style:(q+12)%25,req:t*TIER,price:180+t*24+j*45,name:STYLES[(q+12)%25][0]+' '+SHIPS[y]}}
+/* Rank Bot: makes the items of any rank on request, always the same ones for the same rank.
+   The first 250 of each kind use the 25 styles above; after that it invents new colours, patterns and names forever. */
+const rankBot={made:new Map,
+ words:['Neon','Misty','Royal','Wild','Frosty','Electric','Velvet','Cosmic','Tropical','Midnight','Sparkling','Dreamy','Turbo','Ancient','Candy','Mystic','Breezy','Crystal','Heroic','Legendary'],
+ dice(n){let h=Math.imul(n+7,2654435761);return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}},
+ get(id){if(!/^[cs]\d{1,9}$/.test(id))return;let i=this.made.get(id);if(!i)this.made.set(id,i=this.make(id[0],+id.slice(1)));return i},
+ make(kind,n){const k=n%250,round=Math.floor(n/250),t=Math.floor(n/5),j=n%5,type=k%10,q=(((k/10|0)+type*7)%25+(kind==='s'?12:0))%25,low=Math.min(t,49),extra=Math.round(20*Math.sqrt(t-low));
+  let[name,a,b]=STYLES[q],m=q%5;if(round){const R=this.dice(n*2+(kind==='s'?1:0)),h=R()*360|0,dark=R()<.55;a=`hsl(${h} ${55+R()*35|0}% ${dark?28+R()*18|0:56+R()*14|0}%)`;b=`hsl(${(h+90+R()*180|0)%360} ${70+R()*28|0}% ${dark?74+R()*18|0:18+R()*14|0}%)`;m=R()*5|0;name=this.words[(round-1)%20]+' '+name}
+  const no=Math.floor((round-1)/20)+1;return{id:kind+n,kind,type,m,sty:[name,a,b],req:t*TIER,price:kind==='c'?120+low*18+j*30+extra:180+low*24+j*45+extra,name:name+' '+(kind==='c'?CLOTHES:SHIPS)[type]+(no>1?` No. ${no}`:'')}},
+ row:(kind,req)=>[0,1,2,3,4].map(j=>rankBot.get(kind+(req/TIER*5+j)))};
+const item=id=>rankBot.get(id||'');
 let save={coins:0,earned:null,owned:[],wear:{},line:null,best:{},mute:false};
 try{save={...save,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 save.earned??=save.coins;
-const recount=()=>{save.owned=[...new Set(save.owned)].filter(i=>ITEMS[i]);save.coins=Math.max(0,save.earned-save.owned.reduce((a,i)=>a+ITEMS[i].price,0))};recount();
-const rank=()=>Math.min(TOP,Math.floor(save.earned/PER));
+const recount=()=>{save.owned=[...new Set(save.owned)].filter(i=>item(i));save.coins=Math.max(0,save.earned-save.owned.reduce((a,i)=>a+item(i).price,0))};recount();
+const rank=()=>Math.floor(save.earned/PER);
 let cloud=null,cloudT=0;
 const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
 const push=()=>{clearTimeout(cloudT);if(cloud)cloudT=setTimeout(()=>cloud.set(JSON.parse(JSON.stringify({earned:save.earned,owned:save.owned,wear:save.wear,line:save.line&&{...save.line,path:JSON.stringify(save.line.path||[])},best:save.best}))).catch(()=>{}),1500)};
 const store=()=>{local();push()};
-const showWallet=()=>{document.querySelectorAll('.wallet').forEach(e=>e.textContent=num(save.coins));const max=rank()===TOP,left=PER-save.earned%PER;document.querySelectorAll('.rk').forEach(e=>e.textContent=max?`Rank ${TOP}, the top rank!`:`Rank ${rank()} of ${TOP}, next in ${num(left)} C`);document.querySelector('.rs').textContent=`Rank ${rank()} of ${TOP}`;document.querySelectorAll('.rkb').forEach(e=>e.style.width=(max?100:save.earned%PER/PER*100)+'%')};
+const showWallet=()=>{document.querySelectorAll('.wallet').forEach(e=>e.textContent=num(save.coins));const left=PER-save.earned%PER;document.querySelectorAll('.rk').forEach(e=>e.textContent=`Rank ${num(rank())}, next in ${num(left)} C`);document.querySelector('.rs').textContent=`Rank ${num(rank())}`;document.querySelectorAll('.rkb').forEach(e=>e.style.width=save.earned%PER/PER*100+'%')};
 let toastT;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,3600)};
-const pay=n=>{if(n>0){const r0=rank();save.earned+=n;recount();store();showWallet();if(rank()>r0){const nw=Math.floor(rank()/TIER)>Math.floor(r0/TIER)&&r0<490;toast(`Rank ${rank()} reached!`+(nw?' 10 new avatar items are open.':''));setTimeout(()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*90)),260)}beep(880,.09);setTimeout(()=>beep(1320,.16),90)}};
+const pay=n=>{if(n>0){const r0=rank();save.earned+=n;recount();store();showWallet();if(rank()>r0){const nw=Math.floor(rank()/TIER)>Math.floor(r0/TIER);toast(`Rank ${num(rank())} reached!`+(nw?' 10 new avatar items are open.':''));setTimeout(()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*90)),260)}beep(880,.09);setTimeout(()=>beep(1320,.16),90)}};
 let ac;
 function beep(f,d=.08,type='triangle',v=.12){if(save.mute)return;try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}}
 const sndIcon=()=>['snd1','snd2'].forEach(i=>{$(i).innerHTML=`<svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M4 10h4l6-5v16l-6-5H4z"/>${save.mute?'<path d="m18 10 5 6m0-6-5 6"/>':'<path d="M18 9c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/>'}</svg>`;$(i).setAttribute('aria-pressed',!save.mute);$(i).onclick=()=>{save.mute=!save.mute;store();sndIcon();beep(660)}});
@@ -160,7 +170,7 @@ function motif(g,x,y,w,h,m,c){g.fillStyle=g.strokeStyle=c;g.lineWidth=h*.09;cons
  for(let j=0;j*u*1.05<h;j++)for(let i=0;i*u*1.5<w+u;i++){const X=x+(i*1.5+(j%2)*.75)*u,Y=y+(j*1.05+.5)*u;if(m===0){circle(g,X,Y,u*.24,c)}else if(m===2){for(let k=0;k<5;k++)circle(g,X+Math.cos(k*1.257)*u*.24,Y+Math.sin(k*1.257)*u*.24,u*.17,c)}else{g.beginPath();for(let k=0;k<10;k++)g.lineTo(X+Math.sin(k*Math.PI/5)*u*(k%2?.16:.38),Y-Math.cos(k*Math.PI/5)*u*(k%2?.16:.38));g.fill()}}}
 function shape(g,P,c,m,mc){g.save();g.beginPath();P();g.fillStyle=c;g.fill();if(m!=null){g.clip();const b=m.b;motif(g,b[0],b[1],b[2],b[3],m.k,mc)}g.restore()}
 /* avatar: feet at (x,y), 71 units tall at scale 1 */
-function person(g,x,y,ph=0,it=ITEMS[save.wear.c],sc=1){const[,a,b]=it?STYLES[it.style]:['','#fffdf4','#5fa8c4'],m=it?it.style%5:null,t=it?it.type:-1,s=Math.sin(ph)*9,skin='#c98556',limb='#b87549';g.save();g.translate(x,y);g.scale(sc,sc);g.lineCap='round';g.lineJoin='round';
+function person(g,x,y,ph=0,it=item(save.wear.c),sc=1){const[,a,b]=it?it.sty:['','#fffdf4','#5fa8c4'],m=it?it.m:null,t=it?it.type:-1,s=Math.sin(ph)*9,skin='#c98556',limb='#b87549';g.save();g.translate(x,y);g.scale(sc,sc);g.lineCap='round';g.lineJoin='round';
  const P=(...p)=>()=>{p.forEach(q=>g.lineTo(...q));g.closePath()},box=(X,Y,w,h,r=5)=>()=>g.roundRect(X,Y,w,h,r),M=(X,Y,w,h)=>({k:m,b:[X,Y,w,h]});
  if(t===7){shape(g,P([-9,-46],[9,-46],[21,-6],[-21,-6]),a,M(-21,-46,42,40),b)}
  g.lineWidth=7;g.strokeStyle=t===2||t===8||t===9?a:t===5?'#33302e':t===6?'#8a6a3c':limb;for(const k of[-1,1]){g.beginPath();g.moveTo(k*3,-20);g.lineTo(k*4+s*k,-3);g.stroke();if(t===8||t===5||t===6||t===9){g.save();g.strokeStyle=t===8?b:'#3b2517';g.beginPath();g.moveTo(k*4+s*k,-5);g.lineTo(k*4+s*k+3,-3);g.stroke();g.restore()}}
@@ -189,8 +199,8 @@ function person(g,x,y,ph=0,it=ITEMS[save.wear.c],sc=1){const[,a,b]=it?STYLES[it.
   else{const h=t===6?'#d9c08a':'#f3d083';g.fillStyle=h;g.beginPath();g.ellipse(0,-61,17,4,0,0,TAU);g.fill();rr(g,-9,-71,18,10,5,h);g.fillStyle=t<0?'#5fa8c4':t===6?a:b;g.fillRect(-9,-64,18,3)}}
  g.restore()}
 /* airship: centred on (x,y), about 200 x 180 units; the avatar rides in it */
-function airship(g,x,y,it,sc=1,ride=true){const[,a,b]=STYLES[it.style],m=it.style%5,t=it.type;g.save();g.translate(x,y);g.scale(sc,sc);g.lineCap=g.lineJoin='round';
- const P=(...p)=>()=>{p.forEach(q=>g.lineTo(...q));g.closePath()},E=(X,Y,rx,ry)=>()=>g.ellipse(X,Y,rx,ry,0,0,TAU),M=(X,Y,w,h)=>({k:m,b:[X,Y,w,h]}),ln=(c,w,...p)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();p.forEach(q=>g.lineTo(...q));g.stroke()},R=(X,Y,k)=>ride&&person(g,X,Y,0,ITEMS[save.wear.c],k),wood='#8a5426',basket=()=>{rr(g,-23,46,46,28,6,'#b57935');for(let i=0;i<3;i++)rr(g,-23,52+i*8,46,2.5,1,'#8a5426');rr(g,-26,43,52,6,3,'#7a4417')};
+function airship(g,x,y,it,sc=1,ride=true){const[,a,b]=it.sty,m=it.m,t=it.type;g.save();g.translate(x,y);g.scale(sc,sc);g.lineCap=g.lineJoin='round';
+ const P=(...p)=>()=>{p.forEach(q=>g.lineTo(...q));g.closePath()},E=(X,Y,rx,ry)=>()=>g.ellipse(X,Y,rx,ry,0,0,TAU),M=(X,Y,w,h)=>({k:m,b:[X,Y,w,h]}),ln=(c,w,...p)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();p.forEach(q=>g.lineTo(...q));g.stroke()},R=(X,Y,k)=>ride&&person(g,X,Y,0,item(save.wear.c),k),wood='#8a5426',basket=()=>{rr(g,-23,46,46,28,6,'#b57935');for(let i=0;i<3;i++)rr(g,-23,52+i*8,46,2.5,1,'#8a5426');rr(g,-26,43,52,6,3,'#7a4417')};
  if(t===0){ln(wood,2,[-34,5],[-20,46]);ln(wood,2,[34,5],[20,46]);shape(g,()=>{g.moveTo(-20,24);g.bezierCurveTo(-90,-40,-50,-94,0,-94);g.bezierCurveTo(50,-94,90,-40,20,24)},a,M(-62,-94,124,112),b);rr(g,-21,19,42,7,3,b);R(0,72,.66);basket()}
  if(t===1){for(const k of[-1,1])shape(g,P([-70,-35],[-99,-35+k*36],[-82,-35+k*38],[-52,-35+k*16]),b);shape(g,E(4,-35,90,39),a,M(-86,-74,180,78),b);circle(g,92,-35,4,b);ln(wood,3,[-24,2],[-24,46]);ln(wood,3,[24,2],[24,46]);R(0,68,.66);basket()}
  if(t===2){for(const k of[-52,52]){ln(wood,2,[k,-30],[k*.8,36]);shape(g,E(k,-52,30,34),a,M(k-30,-86,60,68),b)}R(0,54,.95);shape(g,()=>{g.moveTo(-94,18);g.quadraticCurveTo(-70,40,0,40);g.quadraticCurveTo(70,40,94,18);g.quadraticCurveTo(78,72,0,72);g.quadraticCurveTo(-78,72,-94,18)},a);ln(b,5,[-66,50],[0,55],[66,50])}
@@ -402,29 +412,34 @@ GAMES.forEach(q=>$('card-'+q.id).onclick=()=>open(q.id));
 let tab='c',flt='all',pick=null;
 const lockSvg='<svg width="30" height="36" viewBox="0 0 30 36" aria-hidden="true"><path d="M8 16v-6a7 7 0 0 1 14 0v6" fill="none" stroke="#4a2410" stroke-width="4"/><rect x="3" y="15" width="24" height="19" rx="5" fill="#4a2410"/><circle cx="15" cy="24" r="3.4" fill="#ffc62e"/></svg>';
 const thumb=(c,it)=>{const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,240,200);if(it.kind==='c')person(g,120,190,0,it,2.45);else airship(g,120,106,it,1.12,false)};
-const lazy=new IntersectionObserver(E=>E.forEach(e=>{if(e.isIntersecting){lazy.unobserve(e.target);thumb(e.target,ITEMS[e.target.dataset.i])}}),{rootMargin:'300px'});
+const lazy=new IntersectionObserver(E=>E.forEach(e=>{if(e.isIntersecting){lazy.unobserve(e.target);thumb(e.target,item(e.target.dataset.i))}}),{rootMargin:'300px'});
 const state=it=>save.owned.includes(it.id)?'own':rank()<it.req?'lock':'';
-function label(it){const st=state(it);return st==='own'?(save.wear[it.kind]===it.id?(it.kind==='c'?'Wearing':'Flying'):'Owned'):st?`Rank ${it.req}`:num(it.price)+' C'}
-function paintCard(e){const it=ITEMS[e.dataset.i],st=state(it);e.className='it '+st+(pick===it.id?' sel':'');e.querySelector('b').textContent=label(it);const l=e.querySelector('svg');if(st==='lock'&&!l)e.insertAdjacentHTML('beforeend',lockSvg);if(st!=='lock')l?.remove()}
-function rack(){const mine=save.owned.length,all=Object.values(ITEMS),op=all.filter(i=>i.req<=rank()).length;
- $('tabs').innerHTML=[['t','c','Clothes (250)'],['t','s','Airships (250)']].map(([k,v,l])=>`<button data-t="${v}" aria-pressed="${tab===v}">${l}</button>`).join('')+'<hr>'+[['all','All'],['open',`Unlocked (${op} of 500)`],['own',`Owned (${mine})`]].map(([v,l])=>`<button data-f="${v}" aria-pressed="${flt===v}">${l}</button>`).join('');
- const L=all.filter(i=>i.kind===tab&&(flt==='all'||(flt==='own'?state(i)==='own':i.req<=rank())));let h='',q=-1;for(const i of L){if(i.req!==q){q=i.req;h+=`<h3>${q?`Opens at rank ${q}`:'Open from the start'}</h3>`}h+=`<button class="it" data-i="${i.id}"><canvas width="240" height="200" data-i="${i.id}"></canvas><span>${i.name}</span><b></b></button>`}
- lazy.disconnect();$('items').innerHTML=h||'<p id="none">Nothing here yet. Buy your first item with the coins you earn in the games.</p>';$('items').querySelectorAll('.it').forEach(paintCard);$('items').querySelectorAll('canvas').forEach(c=>lazy.observe(c))}
-function look(){const g=$('pv').getContext('2d'),it=ITEMS[pick],c=it?.kind==='c'?it:ITEMS[save.wear.c],sh=it?.kind==='s'?it:ITEMS[save.wear.s];g.setTransform(2,0,0,2,0,0);beach(g,500,450,.62,.5,.45);const w0=save.wear.c;save.wear.c=c?.id;
+function label(it){const st=state(it);return st==='own'?(save.wear[it.kind]===it.id?(it.kind==='c'?'Wearing':'Flying'):'Owned'):st?`Rank ${num(it.req)}`:num(it.price)+' C'}
+function paintCard(e){const it=item(e.dataset.i),st=state(it);e.className='it '+st+(pick===it.id?' sel':'');e.querySelector('b').textContent=label(it);const l=e.querySelector('svg');if(st==='lock'&&!l)e.insertAdjacentHTML('beforeend',lockSvg);if(st!=='lock')l?.remove()}
+/* shows ranks up to 299 ahead; long lists are added in pieces while scrolling */
+let queue=[];const more=new IntersectionObserver(E=>{if(E.some(e=>e.isIntersecting))grow()},{rootMargin:'500px'});
+function grow(){const box=$('items'),end=$('end');if(!end)return;more.unobserve(end);const part=queue.splice(0,8);end.insertAdjacentHTML('beforebegin',part.map(([q,L])=>`${q===-2?'':'<h3>'}${q===-2?'':q<0?'Your items':q?`${q>rank()?'Opens':'Opened'} at rank ${num(q)}`:'Open from the start'}${q===-2?'':'</h3>'}`+L.map(i=>`<button class="it" data-new data-i="${i.id}"><canvas width="240" height="200" data-i="${i.id}"></canvas><span>${i.name}</span><b></b></button>`).join('')).join(''));
+ box.querySelectorAll('[data-new]').forEach(e=>{delete e.dataset.new;paintCard(e);lazy.observe(e.firstChild)});if(queue.length)more.observe(end)}
+function rack(){const rk=rank(),lim=rk+SEE,groups=[];
+ $('tabs').innerHTML=[['c','Clothes'],['s','Airships']].map(([v,l])=>`<button data-t="${v}" aria-pressed="${tab===v}">${l}</button>`).join('')+'<hr>'+[['all','All'],['open',`Open (${num((Math.floor(rk/TIER)+1)*10)})`],['next','Coming next'],['own',`Owned (${save.owned.length})`]].map(([v,l])=>`<button data-f="${v}" aria-pressed="${flt===v}">${l}</button>`).join('');
+ if(flt==='own'){const L=save.owned.map(item).filter(i=>i.kind===tab).reverse();for(let i=0;i<L.length;i+=20)groups.push([i?-2:-1,L.slice(i,i+20)])}
+ else{for(let q=0;q<lim;q+=TIER)if(flt==='all'||(q<=rk)===(flt==='open'))groups.push([q,rankBot.row(tab,q)]);if(flt==='open')groups.reverse()}
+ lazy.disconnect();more.disconnect();queue=groups;$('items').innerHTML=(groups.length?'':'<p id="none">Nothing here yet. Buy your first item with the coins you earn in the games.</p>')+`<p id="end">${flt==='all'||flt==='next'?`Rank Bot never stops making new ranks. Rank ${num(lim)} and above stay hidden until you get closer.`:''}</p>`;grow()}
+function look(){const g=$('pv').getContext('2d'),it=item(pick),c=it?.kind==='c'?it:item(save.wear.c),sh=it?.kind==='s'?it:item(save.wear.s);g.setTransform(2,0,0,2,0,0);beach(g,500,450,.62,.5,.45);const w0=save.wear.c;save.wear.c=c?.id;
  if(sh)airship(g,335,178,sh,1.42);drawPalm(g,460,420,.7);g.fillStyle='#7a3f0a40';g.beginPath();g.ellipse(125,407,54,8,0,0,TAU);g.fill();person(g,125,405,0,c,3.7);save.wear.c=w0;
  const b=$('pb');b.hidden=!it;if(!it){$('pn').textContent='Your avatar';$('ps').textContent='Tap any item to try it on.';return}
  const st=state(it),on=save.wear[it.kind]===it.id;$('pn').textContent=it.name;b.disabled=false;
  if(st==='own'){$('ps').textContent=on?(it.kind==='c'?'You are wearing it':'You are flying it'):'You own it';b.textContent=on?(it.kind==='c'?'Take off':'Park it'):(it.kind==='c'?'Wear':'Fly');b.onclick=()=>{on?delete save.wear[it.kind]:save.wear[it.kind]=it.id;store();refresh()}}
- else if(st==='lock'){$('ps').textContent=`${num(it.price)} C, opens at rank ${it.req}`;b.textContent='Locked';b.disabled=true}
+ else if(st==='lock'){$('ps').textContent=`${num(it.price)} C, opens at rank ${num(it.req)}`;b.textContent='Locked';b.disabled=true}
  else{const short=it.price-save.coins;$('ps').textContent=short>0?`${num(short)} C more needed`:`Price ${num(it.price)} C`;b.textContent=short>0?`${num(it.price)} C`:'Buy';b.disabled=short>0;b.onclick=()=>{if(save.coins<it.price||state(it))return;save.owned.push(it.id);save.wear[it.kind]=it.id;recount();store();showWallet();beep(784,.12);setTimeout(()=>beep(1175,.25),110);toast(it.name+' is yours!');refresh()}}}
 function refresh(){look();$('items').querySelectorAll('.it').forEach(paintCard);const f=$('tabs').querySelector('[data-f=own]');if(f)f.textContent=`Owned (${save.owned.length})`}
 function shop(){G?.leave?.();G=cur=null;running=false;pick=null;view('shop');rack();look()}
 $('tabs').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.t)tab=d.t;if(d.f)flt=d.f;rack()};
 $('items').onclick=e=>{const b=e.target.closest('.it');if(!b)return;pick=b.dataset.i;refresh()};
 $('me').onclick=shop;$('back2').onclick=home;
-function drawMe(){const g=$('mecv').getContext('2d');g.setTransform(1,0,0,1,0,0);g.fillStyle='#ffd257';g.fillRect(0,0,120,120);circle(g,60,56,42,'#fff3b8');person(g,60,200,0,ITEMS[save.wear.c],2.45);const s=ITEMS[save.wear.s],f=$('fly');f.hidden=!s;if(s){const q=f.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,420,400);airship(q,210,205,s,1.9)}}
+function drawMe(){const g=$('mecv').getContext('2d');g.setTransform(1,0,0,1,0,0);g.fillStyle='#ffd257';g.fillRect(0,0,120,120);circle(g,60,56,42,'#fff3b8');person(g,60,200,0,item(save.wear.c),2.45);const s=item(save.wear.s),f=$('fly');f.hidden=!s;if(s){const q=f.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,420,400);airship(q,210,205,s,1.9)}}
 /* progress also follows the signed-in player to other devices */
-function merge(d){if(!d)return;save.earned=Math.max(save.earned,Number(d.earned)||0);const fresh=!save.owned.length&&!Object.keys(save.wear).length;save.owned=[...save.owned,...(Array.isArray(d.owned)?d.owned:[])];if(fresh)for(const k of['c','s'])if(ITEMS[d.wear?.[k]])save.wear[k]=d.wear[k];for(const q of GAMES)save.best[q.id]=Math.max(save.best[q.id]||0,Number(d.best?.[q.id])||0);
+function merge(d){if(!d)return;save.earned=Math.max(save.earned,Number(d.earned)||0);const fresh=!save.owned.length&&!Object.keys(save.wear).length;save.owned=[...save.owned,...(Array.isArray(d.owned)?d.owned:[])];if(fresh)for(const k of['c','s'])if(item(d.wear?.[k]))save.wear[k]=d.wear[k];for(const q of GAMES)save.best[q.id]=Math.max(save.best[q.id]||0,Number(d.best?.[q.id])||0);
  const l=d.line,m=save.line;if(l&&typeof l.day==='string'&&/^\d{4}-\d\d-\d\d$/.test(l.day)&&(!m||l.day>m.day||l.day===m.day&&!m.done&&(l.done||l.el>m.el))&&cur?.id!=='line'){let p=[];try{p=JSON.parse(l.path)}catch{}save.line={day:l.day,el:Number(l.el)||0,done:!!l.done,path:Array.isArray(p)?p.map(w=>Array.isArray(w)?w.filter(c=>Number.isInteger(c)&&c>=0&&c<121):[]):[]}}
  recount();local();showWallet();drawMe();if(!$('shop').hidden){rack();look()}}
 (async()=>{try{const[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const ref=db.doc(`data/users/${id}/save`),sn=await ref.get();merge(sn.exists?sn.data():null);if(sn.metadata?.fromCache)return;cloud=ref;push()}catch{}})();
