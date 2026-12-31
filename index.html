@@ -103,7 +103,7 @@ const F=(s,w=900)=>`${w} ${s}px Nunito,"Trebuchet MS",sans-serif`;
 
 /* ---------- wallet, sound ---------- */
 const KEY='hawaii-arcade';
-const num=n=>n.toLocaleString('en-US'),PER=1000,TIER=10; // 1 rank per 1,000 C earned; 10 new items every 10 ranks
+const num=n=>n.toLocaleString('en-US'),PER=1000,TIER=10,TOP=700; // ranks go up to 700; 1 rank per 1,000 C earned; 10 new items every 10 ranks
 /* the catalogue: 250 clothes (c0..) and 250 airships (s0..); every price is above 100 C */
 const CLOTHES=['Aloha Shirt','Hula Skirt','Surf Suit','Sundress','Beach Hoodie','Captain Coat','Explorer Vest','Royal Cape','Space Suit','Ninja Suit'],
  SHIPS=['Balloon','Blimp','Flying Canoe','Pineapple Ship','Whale Ship','Turtle Ship','Sky Galleon','Saucer','Coconut Copter','Rocket'],
@@ -113,12 +113,12 @@ let save={coins:0,earned:null,owned:[],wear:{},line:null,best:{},mute:false};
 try{save={...save,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 save.earned??=save.coins;
 const recount=()=>{save.owned=[...new Set(save.owned)].filter(i=>ITEMS[i]);save.coins=Math.max(0,save.earned-save.owned.reduce((a,i)=>a+ITEMS[i].price,0))};recount();
-const rank=()=>Math.floor(save.earned/PER);
+const rank=()=>Math.min(TOP,Math.floor(save.earned/PER));
 let cloud=null,cloudT=0;
 const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
 const push=()=>{clearTimeout(cloudT);if(cloud)cloudT=setTimeout(()=>cloud.set(JSON.parse(JSON.stringify({earned:save.earned,owned:save.owned,wear:save.wear,line:save.line&&{...save.line,path:JSON.stringify(save.line.path||[])},best:save.best}))).catch(()=>{}),1500)};
 const store=()=>{local();push()};
-const showWallet=()=>{document.querySelectorAll('.wallet').forEach(e=>e.textContent=num(save.coins));const left=PER-save.earned%PER;document.querySelectorAll('.rk').forEach(e=>e.textContent=`Rank ${num(rank())}, next in ${num(left)} C`);document.querySelector('.rs').textContent=`Rank ${num(rank())}`;document.querySelectorAll('.rkb').forEach(e=>e.style.width=save.earned%PER/PER*100+'%')};
+const showWallet=()=>{document.querySelectorAll('.wallet').forEach(e=>e.textContent=num(save.coins));const max=rank()===TOP,left=PER-save.earned%PER;document.querySelectorAll('.rk').forEach(e=>e.textContent=max?`Rank ${TOP}, the top rank!`:`Rank ${rank()} of ${TOP}, next in ${num(left)} C`);document.querySelector('.rs').textContent=`Rank ${rank()} of ${TOP}`;document.querySelectorAll('.rkb').forEach(e=>e.style.width=(max?100:save.earned%PER/PER*100)+'%')};
 let toastT;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,3600)};
 const pay=n=>{if(n>0){const r0=rank();save.earned+=n;recount();store();showWallet();if(rank()>r0){const nw=Math.floor(rank()/TIER)>Math.floor(r0/TIER)&&r0<490;toast(`Rank ${rank()} reached!`+(nw?' 10 new avatar items are open.':''));setTimeout(()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*90)),260)}beep(880,.09);setTimeout(()=>beep(1320,.16),90)}};
 let ac;
@@ -287,20 +287,29 @@ function stackGame(){const cm=24,bh=34,W=600,H=640,base=560;let b,mv,drops,cam,p
   text(g,`Blocks ${b.length-1}`,22,34,28,'#4a2410','left','#fff3cf');text(g,`Width ${(t.w/cm).toFixed(1)} cm`,W-22,34,24,'#4a2410','right','#fff3cf');ruler(g,22,68,cm)}}}
 
 /* ---------- 3 Ball Merge ---------- */
-function mergeGame(){const W=480,H=660,cm=14,L=30,R=450,T=150,B=636,rad=n=>Math.min(95,13+6*n),pick=()=>1+Math.floor(Math.random()*3);let a,x,n,nx,cool,pops,done,why;
+function mergeGame(){const W=480,H=660,cm=14,L=30,R=450,T=150,B=636,rad=n=>Math.min(95,13+6*n),pick=()=>1+Math.floor(Math.random()*3);let a,x,n,nx,cool,pops,done,why,snd=0;
+ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ /* a hit squashes the ball along the line of impact, then it wobbles back */
+ const squash=(b,v,ang)=>{const q=Math.min(.26,v*.045);if(q>(b.sq||0)*Math.exp(-(b.st||0)*6)){b.sq=q;b.sa=ang;b.st=0}};
+ const thud=(v,X,Y)=>{if(v<2)return;if(pops.length<24)pops.push({x:X,y:Y,t:0,hit:1,v});const now=performance.now();if(now-snd>70){snd=now;beep(150+Math.random()*50,.07,'sine',Math.min(.14,v*.025))}};
  return{w:W,h:H,start(){a=[];x=W/2;n=pick();nx=pick();cool=0;pops=[];done=0},
  down(px){x=px},move(px){x=px},up(px){x=px;this.press()},arrow(k){if(k==='ArrowLeft')x-=22;if(k==='ArrowRight')x+=22;x=clamp(x,L,R);if(k==='ArrowDown')this.press()},
  press(){if(cool>0||done)return;const r=rad(n),q=clamp(x,L+r,R-r)+rnd(-.5,.5);a.push({x:q,y:96,px:q,py:94,n,r,age:0,hi:0});n=nx;nx=pick();cool=.45;beep(420,.05);if(a.length>=100){done=.01;why='100 balls!'}},
  update(dt){cool-=dt;pops=pops.filter(p=>(p.t+=dt)<.5);if(done){done+=dt;if(done>.8){const s=a.reduce((q,b)=>q+b.n,0);result(why,[['Balls in the box',a.length],['Biggest ball',Math.max(...a.map(b=>b.n))],['Sum of all numbers',s],[`${s} × 2`,s*2+' C']],s*2)}return}
   const S=4,h=dt/S;for(let s=0;s<S;s++){for(const b of a){let vx=(b.x-b.px)*.994,vy=(b.y-b.py)*.997;const m=9;vx=clamp(vx,-m,m);vy=clamp(vy,-m,m);b.px=b.x;b.py=b.y;b.x+=vx;b.y+=vy+1500*h*h}
-   for(let k=0;k<4;k++){for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const p=a[i],q=a[j],dx=q.x-p.x,dy=q.y-p.y,rr=p.r+q.r;if(Math.abs(dx)>rr||Math.abs(dy)>rr)continue;const d=Math.hypot(dx,dy)||.01;if(d<rr){const mp=p.r*p.r,mq=q.r*q.r,o=(rr-d)/d*.8/(mp+mq);p.x-=dx*o*mq;p.y-=dy*o*mq;q.x+=dx*o*mp;q.y+=dy*o*mp}}
-    for(const b of a){b.x=clamp(b.x,L+b.r,R-b.r);if(b.y>B-b.r){b.y=B-b.r;b.px+=(b.x-b.px)*.15}}}}
-  let hit=true;while(hit){hit=false;o:for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const p=a[i],q=a[j];if(p.n===q.n&&Math.hypot(p.x-q.x,p.y-q.y)-p.r-q.r<=cm){const X=(p.x+q.x)/2,Y=(p.y+q.y)/2,m=p.n+1,r=rad(m);a.splice(j,1);a.splice(i,1);const cx=clamp(X,L+r,R-r),cy=Math.min(Y,B-r);a.push({x:cx,y:cy,px:cx,py:cy,n:m,r,age:.5,hi:0});pops.push({x:cx,y:cy,r,t:0});beep(260+m*60,.12);hit=true;break o}}}
-  for(const b of a){b.age+=dt;b.hi=b.age>1&&b.y-b.r<T?b.hi+dt:0;if(b.hi>1.3){done=.01;why='The box is full!'}}},
+   for(let k=0;k<4;k++){for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const p=a[i],q=a[j],dx=q.x-p.x,dy=q.y-p.y,rr=p.r+q.r;if(Math.abs(dx)>rr||Math.abs(dy)>rr)continue;const d=Math.hypot(dx,dy)||.01;if(d<rr){const mp=p.r*p.r,mq=q.r*q.r,M=mp+mq,nx=dx/d,ny=dy/d,v=-((q.x-q.px-p.x+p.px)*nx+(q.y-q.py-p.y+p.py)*ny);
+      if(v>0){const hard=!k&&v>.7,j=v*(hard?1.5:1)/M;p.px+=nx*j*mq;p.py+=ny*j*mq;q.px-=nx*j*mp;q.py-=ny*j*mp;if(hard){const an=Math.atan2(ny,nx);squash(p,v*1.3*Math.sqrt(mq/M),an);squash(q,v*1.3*Math.sqrt(mp/M),an);thud(v,p.x+nx*p.r,p.y+ny*p.r)}}
+      /* push apart without adding speed, so a merge never fires balls out of the box */
+      const o=(rr-d)*.8/M,ax=nx*o*mq,ay=ny*o*mq,bx=nx*o*mp,by=ny*o*mp;p.x-=ax;p.px-=ax;p.y-=ay;p.py-=ay;q.x+=bx;q.px+=bx;q.y+=by;q.py+=by}}
+    for(const b of a){const wx=clamp(b.x,L+b.r,R-b.r);if(wx!==b.x){const v=b.x-b.px;b.x=wx;b.px=wx+(Math.abs(v)>.7?v*.5:0);if(Math.abs(v)>.7)squash(b,Math.abs(v),0)}if(b.y<b.r+44){b.y=b.r+44;b.py=b.y}if(b.y>B-b.r){const v=b.y-b.py;b.y=B-b.r;b.px+=(b.x-b.px)*.05;b.py=b.y+(v>.9?v*.38:0);if(v>.9){squash(b,v,Math.PI/2);thud(v,b.x,B)}}}}}
+  let hit=true;while(hit){hit=false;o:for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const p=a[i],q=a[j];if(p.n===q.n&&Math.hypot(p.x-q.x,p.y-q.y)-p.r-q.r<=cm){const X=(p.x+q.x)/2,Y=(p.y+q.y)/2,m=p.n+1,r=rad(m);a.splice(j,1);a.splice(i,1);const cx=clamp(X,L+r,R-r),cy=Math.min(Y,B-r);for(const z of a){const ex=z.x-cx,ey=z.y-cy,ed=Math.hypot(ex,ey)||1,gap=ed-r-z.r;if(gap<46){const f=1.2*(1-Math.max(0,gap)/46)*Math.min(1.3,r/z.r);z.px-=ex/ed*f;z.py-=ey/ed*f;squash(z,f*3,Math.atan2(ey,ex))}}
+    a.push({x:cx,y:cy,px:cx,py:cy,n:m,r:Math.max(p.r,q.r),R:r,age:.5,hi:0,sq:.24,sa:Math.PI/2,st:0});pops.push({x:cx,y:cy,r,t:0});beep(260+m*60,.12);hit=true;break o}}}
+  for(const b of a){if(b.R){b.r=Math.min(b.R,b.r+dt*60);if(b.r===b.R)b.R=0}b.age+=dt;b.st=(b.st||0)+dt;/* full only when a ball RESTS on others above the line; bouncing or flying balls never count */
+   const over=b.age>1&&b.y-b.r<T,rest=over&&Math.hypot(b.x-b.px,b.y-b.py)<.4&&a.some(z=>z!==b&&z.y>b.y&&Math.hypot(z.x-b.x,z.y-b.y)<z.r+b.r+2);b.hi=rest?b.hi+dt:over?Math.max(0,b.hi-dt*2):0;if(b.hi>1.3){done=.01;why='The box is full!'}}},
  draw(g){beach(g,W,H,.5,.6,.5);g.fillStyle='#fffaf0c8';g.fillRect(L,T-10,R-L,B-T+10);g.strokeStyle='#7d4c22';g.lineWidth=14;g.lineJoin='round';g.lineCap='round';g.beginPath();g.moveTo(L-7,T-14);g.lineTo(L-7,B+7);g.lineTo(R+7,B+7);g.lineTo(R+7,T-14);g.stroke();
   g.strokeStyle='#e2364a';g.lineWidth=3;g.setLineDash([10,9]);g.beginPath();g.moveTo(L,T);g.lineTo(R,T);g.stroke();g.setLineDash([]);
   if(!done){const r=rad(n),q=clamp(x,L+r,R-r);g.strokeStyle='#4a241040';g.lineWidth=2;g.beginPath();g.moveTo(q,96+r);g.lineTo(q,B);g.stroke();g.globalAlpha=cool>0?.4:1;ball(g,q,96,r,n);g.globalAlpha=1}
-  for(const b of a)ball(g,b.x,b.y,b.r,b.n);for(const p of pops){g.strokeStyle=`rgba(255,198,46,${1-p.t*2})`;g.lineWidth=7;g.beginPath();g.arc(p.x,p.y,p.r+p.t*60,0,TAU);g.stroke()}
+  for(const b of a){const w=calm||!b.sq?0:b.sq*Math.exp(-b.st*6)*Math.cos(b.st*26);if(Math.abs(w)<.004){ball(g,b.x,b.y,b.r,b.n);continue}g.save();g.translate(b.x,b.y);g.rotate(b.sa);g.scale(1-w,1+w*.8);g.rotate(-b.sa);ball(g,0,0,b.r,b.n);g.restore()}for(const p of pops){if(p.hit){const q=p.t*2;g.globalAlpha=1-q;for(let i=0;i<6;i++){const h=i*TAU/6+p.x,d=6+q*(14+p.v*5);circle(g,p.x+Math.cos(h)*d,p.y+Math.sin(h)*d,(1-q)*4.5,i%2?'#ffc62e':'#fffef0')}g.globalAlpha=1;continue}g.strokeStyle=`rgba(255,198,46,${1-p.t*2})`;g.lineWidth=7;g.beginPath();g.arc(p.x,p.y,p.r+p.t*60,0,TAU);g.stroke()}
   text(g,`Sum ${a.reduce((s,b)=>s+b.n,0)}`,18,28,24,'#4a2410','left','#fff3cf');text(g,`Balls ${a.length} / 100`,W/2-8,28,20,'#4a2410','center','#fff3cf');text(g,'Next',W-62,28,20,'#4a2410','right','#fff3cf');ball(g,W-32,30,20,nx);ruler(g,20,56,cm)}}}
 
 /* ---------- 4 Line Connect: 10 x 10 squares, dots on the 11 x 11 corners ---------- */
@@ -378,7 +387,7 @@ const GAMES=[
  art(g){beach(g,320,180,.3,.75,.2);g.lineJoin='round';for(const[s,x,y,r]of[[ideal(0),66,122,38],[ideal(4),160,112,42],[ideal(9),256,118,36]])for(const[c,w]of[['#fbe2ad',13],['#9a5a20',7]]){g.beginPath();s.forEach(q=>g.lineTo(x+q[0]*r,y+q[1]*r));g.closePath();g.strokeStyle=c;g.lineWidth=w;g.stroke()}}},
 {id:'stack',name:'Block Stacking',tag:'Build a sandy tower',make:stackGame,rules:['The first block is 15 cm wide. Tap to drop the next one.','Whatever hangs over the edge falls off, and the next block is that much shorter.','Each block earns 2 C. A full overlap earns 1 C more.','The tower ends when the top is 1 cm or less, or you miss. Then a palm tree is planted on top!'],
  art(g){beach(g,320,180,.7,.8,.5);[[70,170],[78,150],[92,124],[100,104]].forEach(([x,w],i)=>sandBlock(g,x,146-i*24,w,24,i));drawPalm(g,152,76,.34)}},
-{id:'merge',name:'Ball Merge',tag:'Same numbers join up',make:mergeGame,rules:['Balls numbered 1 to 3 come at random. Slide to aim, let go to drop.','Two balls with the same number merge into the next number when they are 1 cm apart or closer.','The game ends when the box fills past the red line, or at 100 balls.','You earn the sum of every number in the box × 2 in C.'],
+{id:'merge',name:'Ball Merge',tag:'Same numbers join up',make:mergeGame,rules:['Balls numbered 1 to 3 come at random. Slide to aim, let go to drop.','Two balls with the same number merge into the next number when they are 1 cm apart or closer.','The game ends when balls pile up and rest above the red line, or at 100 balls. Bouncing balls do not count.','You earn the sum of every number in the box × 2 in C.'],
  art(g){beach(g,320,180,.6,.2,.4);[[60,138,30,2],[126,130,38,4],[206,122,46,6],[270,142,28,1],[164,62,24,3],[266,88,24,3]].forEach(b=>ball(g,...b))}},
 {id:'line',name:'Line Connect',tag:'A new puzzle every day',make:lineGame,rules:['One new puzzle a day. Your clock starts when you press Play and pauses if you leave.','Connect all 10 matching pairs on the 10 × 10 board. Lines may not overlap or touch.','Drag from a numbered dot along the grid. Drag back to undo.','Under 5 minutes earns 1,000 C. The prize halves with every extra 5 minutes, and 20 minutes or more earns 10 C.'],
  art(g){g.fillStyle='#fffaf0';g.fillRect(0,0,320,180);g.strokeStyle='#e6c893';g.lineWidth=2;g.beginPath();for(let i=0;i<9;i++){g.moveTo(i*40,0);g.lineTo(i*40,180)}for(let i=0;i<5;i++){g.moveTo(0,20+i*35);g.lineTo(320,20+i*35)}g.stroke();[[0,[[40,20],[40,125],[120,125]]],[2,[[80,55],[160,55],[160,125],[240,125]]],[3,[[120,20],[280,20],[280,90]]],[1,[[40,160],[280,160]]]].forEach(([k,p])=>{g.beginPath();p.forEach(q=>g.lineTo(...q));g.strokeStyle=PAIR[k];g.lineWidth=9;g.lineCap=g.lineJoin='round';g.stroke();[p[0],p.at(-1)].forEach(q=>{circle(g,...q,13,PAIR[k]);text(g,k+1,q[0],q[1]+1,15,'#fff')})})}},

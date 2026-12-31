@@ -21,9 +21,9 @@ Download this repository and open `index.html` in a browser. There is nothing to
 
 ## Ranks and avatar shop
 
-- Every 1,000 C earned raises your rank by 1. Spending coins never lowers it.
+- Every 1,000 C earned raises your rank by 1, up to rank 700. Spending coins never lowers it.
 - The shop has 500 items: 250 clothes and 250 airships, from 120 C to 1,536 C.
-- 10 items are open at the start, and 10 more open every 10 ranks.
+- 10 items are open at the start, and 10 more open every 10 ranks. All 500 are open at rank 490.
 
 ## Puzzle Bot
 
