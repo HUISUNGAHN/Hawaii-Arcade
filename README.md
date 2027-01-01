@@ -1,6 +1,6 @@
 # Hawaii Arcade
 
-Twenty-five small browser games on a sunset beach. Win coins (C) to raise your rank, and spend points (P) to dress up your avatar.
+Thirty small browser games on a sunset beach. Win coins (C) to raise your rank, and spend points (P) to dress up your avatar.
 
 ![Beach background](beach.jpg)
 
@@ -30,6 +30,7 @@ Download this repository and open `index.html` in a browser. There is nothing to
 | Wall Building | Lay rows of 5 or 6 bricks, less than 1.5 cm off the brick below | Bricks before the fall × 3 |
 | Chick Farm | Grow chicks into hens, eggs and more chicks | 1 C per hen, chick and egg |
 | Block Fit | Fill whole rows with four-square shapes | 10 C per row |
+| Treasure Guard | Draw rope walls to keep bees out for 15 seconds | 500 C |
 
 ### Hunt and battle
 
@@ -44,6 +45,10 @@ Download this repository and open `index.html` in a browser. There is nothing to
 | Charge! | Upgrade a beach cart and splash the crab army | 3 C per crab, minus what you spend |
 | Air Battle | Fly your own airship | 1 C per plane |
 | Big Snake | Eat smaller snakes and fruit | Body length × 5 |
+| Club Duel | Swing at the spot your rival leaves open | 100 C for a win |
+| Beach Infantry | Move in and hit the crab captain 5 times | 100 C for a win |
+| Naval Battle | Sink the pirates with 5 cannons or a charge | 100 C for a win |
+| Hall of Arrows | Shoot tikis with 50 kinds of arrows | 10 C per tiki, +1,000 C for a one-arrow win |
 
 ### Luck and wits
 
@@ -79,7 +84,7 @@ Every day the built-in Quiz Bot picks 5 questions each in history, math, literat
 
 - `index.html`: the page and its styles
 - `js/core.js`: coins, ranks, drawing and the game shell
-- `js/games-1.js`, `js/games-2.js`, `js/games-3.js`, `js/quiz.js`: the games
+- `js/games-1.js`, `js/games-2.js`, `js/games-3.js`, `js/games-4.js`, `js/quiz.js`: the games
 - `js/app.js`: home screen, avatar shop and saving
 - `beach.jpg`: the background picture
 
