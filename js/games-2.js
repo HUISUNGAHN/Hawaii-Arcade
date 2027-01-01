@@ -86,20 +86,27 @@ function raceGame(){const W=720,H=440,GY=350,X=140;let y,vy,hold,obs,d,steps,sp,
   ell(g,X,GY+5,18,4,'#7a3f0a50');g.save();g.scale(1,1);person(g,X,GY+y,y<0?1.2:tick*17,undefined,.86);g.restore();hud(g,W,`Steps ${num(steps)}`,`${num(steps*5)} C`);if(!steps)text(g,'Short tap: small jump.  Hold: long jump',W/2,90,22,'#4a2410','center','#fff3cf');if(steps>=360&&steps<430)text(g,'Birds are coming!',W/2,90,28,'#e2364a','center','#fff')}}}
 
 /* ---------- 10 Fox Hunt ---------- */
-function foxGame(){const N=12,S=47,O=18,Y0=52;let a,fx,turns,half,P,from,an;
- const near=(x,y)=>[Math.floor((x-O)/S),Math.floor((y-Y0)/S)];
- return{w:600,h:630,start(){a=[6,11];fx=[[1,1],[10,1],[5,4]].map(q=>({p:q,o:q}));turns=0;half=0;P=[];from=a;an=1;ctl(['End turn',()=>{if(running&&an>=1)this.foxes()}])},
- step(x,y){if(x<0||y<0||x>=N||y>=N||an<.6)return;const d=Math.abs(x-a[0])+Math.abs(y-a[1]);if(!d||d>2-half)return;
-  if(d===2){const mids=x===a[0]||y===a[1]?[[(x+a[0])/2,(y+a[1])/2]]:[[a[0],y],[x,a[1]]];const m=mids.find(m=>fx.some(f=>f.p[0]===m[0]&&f.p[1]===m[1]));if(m)this.grab(m)}
-  from=a;a=[x,y];an=0;half+=d;this.grab(a);beep(360,.05);if(fx.length&&half>=2)this.foxes();else fx.forEach(f=>f.o=f.p);this.check()},
- grab(c){const n=fx.length;fx=fx.filter(f=>!(f.p[0]===c[0]&&f.p[1]===c[1]));if(fx.length<n){burst(P,O+(c[0]+.5)*S,Y0+(c[1]+.5)*S,'#ffc62e',14);beep(880,.15)}},
- foxes(){turns++;half=0;an=Math.min(an,0);for(const f of fx){f.o=f.p;const o=[[0,0],[1,0],[-1,0],[0,1],[0,-1]].map(([i,j])=>[f.p[0]+i,f.p[1]+j]).filter(([i,j])=>i>=0&&j>=0&&i<N&&j<N&&!(i===a[0]&&j===a[1])&&!fx.some(z=>z!==f&&z.p[0]===i&&z.p[1]===j));
-   const sc=([i,j])=>{const d=Math.abs(i-a[0])+Math.abs(j-a[1]),wall=Math.min(i,N-1-i)+Math.min(j,N-1-j);return Math.min(d,6)*2+wall*.7+Math.random()*1.1};if(o.length)f.p=o.map(q=>[sc(q),q]).sort((x,y)=>y[0]-x[0])[0][1]}},
- check(){if(fx.length)return;const t=turns+(half?1:0)||1,c=t<=100?100:50;result('All 3 foxes caught!',[['Moves',t],[t<=100?'Within 100 moves':'101 moves or more',c+' C']],c)},
- down(x,y){this.step(...near(x,y))},arrow(k){const[i,j]={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];this.step(a[0]+i,a[1]+j)},press(){if(an>=1)this.foxes()},
- update(dt){an=Math.min(1,an+dt*6);P=puffs(P,dt)},
- draw(g){sandTop(g,600,630);for(let i=0;i<N;i++)for(let j=0;j<N;j++){const d=Math.abs(i-a[0])+Math.abs(j-a[1]);rr(g,O+i*S+2,Y0+j*S+2,S-4,S-4,9,d&&d<=2-half?'#ffe27acc':(i+j)%2?'#8cc07a':'#a2cf8c')}
-  const L=(p,o)=>[O+(o[0]+(p[0]-o[0])*an+.5)*S,Y0+(o[1]+(p[1]-o[1])*an+.5)*S];for(const f of fx){const[x,y]=L(f.p,f.o);ell(g,x,y+19,14,3,'#00000030');critter(g,x,y+4,15,'fox')}const[x,y]=L(a,from);ell(g,x,y+20,13,3,'#00000035');person(g,x,y+20,an<1?tick*18:0,undefined,.62);drawPuffs(g,P);hud(g,600,`Foxes left ${fx.length}`,`Moves ${turns} / 100`)}}}
+/* lagoon from above, and one small island */
+function lagoon(g,w,h){const c=scenes['sea'+[w,h]]??=make(w,h,g=>{const q=g.createLinearGradient(0,0,w,h);q.addColorStop(0,'#5fcfc6');q.addColorStop(.6,'#35b0b8');q.addColorStop(1,'#2b93ab');g.fillStyle=q;g.fillRect(0,0,w,h);for(let i=0;i<w*h/3600;i++)ell(g,rnd(0,w),rnd(0,h),rnd(8,26),1.7,i%3?'#ffffff38':'#1f7f9a40')});g.drawImage(c,0,0,w,h)}
+function island(g,x,y,r,k,hot){ell(g,x,y+6,r+10,r*.74+10,'#bff0e48a');ell(g,x,y+5,r+1,r*.74+1,'#c98f43');ell(g,x,y,r,r*.74,hot?'#ffe27a':'#f7d795');ell(g,x-r*.1,y-r*.06,r*.66,r*.46,hot?'#b9d86a':'#8cc07a');if(k%3===0)drawPalm(g,x+r*.58,y+2,.24);else if(k%3===1)hibiscus(g,x-r*.68,y+r*.16,7);else ell(g,x+r*.62,y+r*.2,6,4,'#b9a58a')}
+function foxGame(){const W=740,H=580;let N,E,nb,D,a,fx,turns,half,P,walk,wt,ft;
+ const build=()=>{const C=6,Rw=5,id=(i,j)=>i*Rw+j;do{N=[];E=[];for(let i=0;i<C;i++)for(let j=0;j<Rw;j++)N.push([66+i*121+rnd(-20,20),104+j*104+rnd(-16,16)]);for(let i=0;i<C;i++)for(let j=0;j<Rw;j++){if(i<C-1&&Math.random()<.8)E.push([id(i,j),id(i+1,j)]);if(j<Rw-1&&Math.random()<.74)E.push([id(i,j),id(i,j+1)]);if(i<C-1&&j<Rw-1&&Math.random()<.34)E.push(Math.random()<.5?[id(i,j),id(i+1,j+1)]:[id(i,j+1),id(i+1,j)])}nb=N.map((_,i)=>E.filter(e=>e.includes(i)).map(e=>e[0]===i?e[1]:e[0]));D=N.map((_,s)=>{const d=N.map(()=>99),q=[s];d[s]=0;while(q.length){const i=q.shift();for(const j of nb[i])if(d[j]>90){d[j]=d[i]+1;q.push(j)}}return d})}while(D[0].some(d=>d>90)||nb.some(l=>l.length<2))};
+ const moving=()=>wt<walk.length-1||ft<1;
+ const api={w:W,h:H,_:()=>({a,fx,D,nb,turns,half,busy:moving()}),
+ start(){build();a=2;const far=N.map((_,i)=>i).sort((x,y)=>D[a][y]-D[a][x]+Math.random()*1.5-.75),F=[];for(const i of far)if(F.length<3&&F.every(f=>D[f][i]>1))F.push(i);fx=F.map(i=>({p:i,o:i}));turns=0;half=0;P=[];walk=[a];wt=0;ft=1;ctl(['End turn',()=>this.press()])},
+ reach:i=>i!==a&&D[a][i]<=2-half,
+ go(i){if(!running||moving()||!fx.length||!this.reach(i))return;const d=D[a][i],mid=nb[a].filter(j=>d===2&&D[j][i]===1),m=mid.find(j=>fx.some(f=>f.p===j))??mid[0];walk=d===2?[a,m,i]:[a,i];wt=0;a=i;half+=d;beep(360,.05)},
+ arrive(i){const f=fx.find(f=>f.p===i);if(f){fx=fx.filter(z=>z!==f);burst(P,...N[i],'#ffc62e',18,200);beep(880,.15)}},
+ /* Fox Bot: looks at every rope, guesses your best next move and keeps to islands with many ways out */
+ foxes(){turns++;half=0;ft=0;for(const f of fx){f.o=f.p;let best=f.p,top=-1e9;for(const i of[f.p,...nb[f.p]]){if(i===a||fx.some(z=>z!==f&&z.p===i))continue;const d=D[a][i],next=Math.max(...[i,...nb[i]].map(j=>D[a][j])),v=(d<=2?-9:0)+Math.min(d,6)*2+next*.9+nb[i].length*.7+Math.random()*1.2;if(v>top){top=v;best=i}}f.p=best}},
+ down(x,y){let b=-1,t=46;N.forEach((n,i)=>{const d=Math.hypot(n[0]-x,n[1]-y);if(d<t){t=d;b=i}});if(b>=0)this.go(b)},
+ arrow(k){const[i,j]={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];if(moving())return;const c=nb[a].map(n=>{const x=N[n][0]-N[a][0],y=N[n][1]-N[a][1];return[(x*i+y*j)/Math.hypot(x,y),n]}).sort((p,q)=>q[0]-p[0])[0];if(c&&c[0]>.5)this.go(c[1])},
+ press(){if(running&&!moving()&&fx.length)this.foxes()},
+ update(dt){P=puffs(P,dt);ft=Math.min(1,ft+dt*4);if(wt<walk.length-1){const o=Math.floor(wt);wt=Math.min(walk.length-1,wt+dt*5);for(let i=o+1;i<=Math.floor(wt);i++)this.arrive(walk[i]);if(wt>=walk.length-1){if(!fx.length){const t=turns+1,c=t<=100?100:50;result('All 3 foxes caught!',[['Moves',t],[t<=100?'Within 100 moves':'101 moves or more',c+' C']],c)}else if(half>=2)this.foxes()}}},
+ draw(g){lagoon(g,W,H);const can=running&&!moving()&&fx.length;for(const[i,j]of E){const A=N[i],B=N[j],hot=can&&(i===a&&this.reach(j)||j===a&&this.reach(i));stroke(g,'#1f6f8240',9,[A[0],A[1]+7],[B[0],B[1]+7]);stroke(g,'#6b3f1c',hot?10:8,A,B);stroke(g,hot?'#ffe27a':'#d9ab63',hot?6:4.5,A,B);const d=dist(A,B),n=Math.floor(d/11),u=-(B[1]-A[1])/d*4.5,v=(B[0]-A[0])/d*4.5;for(let k=1;k<n;k++){const x=A[0]+(B[0]-A[0])*k/n,y=A[1]+(B[1]-A[1])*k/n;stroke(g,'#6b3f1c',1.6,[x-u,y-v],[x+u,y+v])}}
+  N.forEach((n,i)=>island(g,...n,27,i,can&&this.reach(i)));
+  const at=(A,B,q)=>[A[0]+(B[0]-A[0])*q,A[1]+(B[1]-A[1])*q-Math.sin(q*Math.PI)*9];for(const f of fx){const[x,y]=at(N[f.o],N[f.p],ft);ell(g,x,y+13,14,4,'#00000030');critter(g,x,y-5,16,'fox')}
+  const i=Math.min(walk.length-2,Math.floor(wt)),[x,y]=walk.length>1?at(N[walk[i]],N[walk[i+1]],wt-i):N[a];ell(g,x,y+9,13,4,'#00000035');person(g,x,y+9,moving()&&wt<walk.length-1?tick*18:0,undefined,.72);drawPuffs(g,P);hud(g,W,`Foxes left ${fx.length}`,`Moves ${turns} / 100`,half?'1 rope left':null)}};return api}
 
 /* ---------- 11 Coin Toss ---------- */
 function coinGame(){let bet,pickS,t,side,msg,won;
@@ -166,8 +173,8 @@ GAMES.push(
  art(g){beach(g,320,180,.7,.3,.4);const w=wallGame();for(let r=0;r<4;r++)for(let i=0;i<3-(r===3);i++)w.brick(g,34+i*84+(r%2)*12,132-r*28,r+i);w.brick(g,214,22,1)}},
 {id:'race',set:'Action',name:'Obstacle Race',tag:'Jump the prickly bushes',make:raceGame,rules:['Tap for a short jump over a bush 1 wide. Hold for a long jump over bushes 2 or 3 wide.','After 400 steps, seabirds fly in. Jump over low ones and run under high ones.','Touching a bush or a bird ends the run.','You earn your steps × 5 in C.'],
  art(g){beach(g,320,180,.5,.7,.35);for(const[x,n]of[[188,3],[290,1]])for(let i=0;i<n;i++)for(let a=-4;a<=4;a++)poly(g,a%2?'#2f6b34':'#3f8a4a',[x+i*24-6,160],[x+i*24+Math.sin(a*.36)*22,152-Math.cos(a*.3)*24],[x+i*24+6,160]);person(g,110,122,1.3,undefined,1.1);gull(g,250,50,1,1)}},
-{id:'fox',set:'Hunt and battle',name:'Fox Hunt',tag:'Catch 3 foxes',make:foxGame,rules:['You move up to 2 squares a turn. Each fox moves 1.','Tap a glowing square, or use the arrow keys. Press End turn to stop after 1 square.','Catch all 3 foxes within 100 moves to earn 100 C. From move 101 it is 50 C.'],
- art(g){for(let i=0;i<8;i++)for(let j=0;j<5;j++){g.fillStyle=(i+j)%2?'#8cc07a':'#a2cf8c';g.fillRect(i*40,j*40-10,40,40)}critter(g,210,66,27,'fox');critter(g,276,126,23,'fox');critter(g,140,42,19,'fox');person(g,76,162,1,undefined,1.35)}},
+{id:'fox',set:'Hunt and battle',name:'Fox Hunt',tag:'Chase them from island to island',make:foxGame,rules:['Three foxes hide on islands joined by ropes. The islands and ropes are new every time.','Each turn you cross up to 2 ropes. Each fox crosses 1.','Tap a glowing island, or use the arrow keys. Press End turn to stop after 1 rope.','Catch all 3 foxes within 100 moves to earn 100 C. From move 101 it is 50 C.'],
+ art(g){lagoon(g,320,180);const n=[[56,126],[142,56],[168,138],[246,64],[278,140]];for(const[a,b]of[[0,1],[0,2],[1,2],[1,3],[2,4],[3,4]]){stroke(g,'#6b3f1c',8,n[a],n[b]);stroke(g,'#d9ab63',4.5,n[a],n[b])}n.forEach((q,i)=>island(g,...q,32,i+1));critter(g,142,44,19,'fox');critter(g,246,52,19,'fox');critter(g,278,128,19,'fox');person(g,56,136,1,undefined,1.05)}},
 {id:'coin',set:'Luck and wits',name:'Coin Toss',tag:'Heads or tails?',make:coinGame,rules:['Choose a bet from 10 to 500 C in steps of 10, then call Heads or Tails.','A right call earns half of your bet.','A wrong call earns 0 C. Your own coins are never taken.'],
  art(g){beach(g,320,180,.6,.3,.4);circle(g,160,95,60,'#a86a00');circle(g,160,88,60,'#ffc62e');circle(g,160,88,51,'#ffdb70');hibiscus(g,160,90,34);drawPalm(g,280,176,.5)}},
 {id:'dice',set:'Luck and wits',name:'Dice Roll',tag:'Guess the number',make:diceGame,rules:['Pick a number from 1 to 6 and the die rolls down the beach.','The exact number earns 100 C. One away earns 50 C.','Two or more away earns 0 C.'],

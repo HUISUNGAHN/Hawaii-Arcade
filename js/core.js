@@ -4,7 +4,7 @@ const F=(s,w=900)=>`${w} ${s}px Nunito,"Trebuchet MS",sans-serif`;
 
 /* ---------- wallet, sound ---------- */
 const KEY='hawaii-arcade';
-const num=n=>n.toLocaleString('en-US'),PER=1000,TIER=10,SEE=300; // start at rank 1, then 1 rank per 1,000 C earned, no limit; 10 new items every 10 ranks; ranks 300 or more ahead stay hidden
+const num=n=>n.toLocaleString('en-US'),PER=1000,TIER=10,SEE=300; // start at rank 1, then 1 rank per 1,000 P, no limit; 10 new items every 10 ranks; ranks 300 or more ahead stay hidden
 /* clothes are c0, c1, ... and airships s0, s1, ... without end; every price is above 100 C */
 const CLOTHES=['Aloha Shirt','Hula Skirt','Surf Suit','Sundress','Beach Hoodie','Captain Coat','Explorer Vest','Royal Cape','Space Suit','Ninja Suit'],
  SHIPS=['Balloon','Blimp','Flying Canoe','Pineapple Ship','Whale Ship','Turtle Ship','Sky Galleon','Saucer','Coconut Copter','Rocket'],
@@ -23,13 +23,13 @@ const item=id=>rankBot.get(id||'');
 let save={coins:0,earned:null,owned:[],wear:{},line:null,quiz:null,best:{},mute:false};
 try{save={...save,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 save.earned??=save.coins;
-const recount=()=>{/* coins only ever grow and set the rank; every coin also gives 1 point, and points pay for avatars */save.coins=save.earned;save.owned=[...new Set(save.owned)].filter(i=>item(i));save.points=Math.max(0,save.earned-save.owned.reduce((a,i)=>a+item(i).price,0))};recount();
+const recount=()=>{/* points only ever grow and set the rank; coins pay for avatars. Every coin won gives 1 point too */save.points=save.earned;save.owned=[...new Set(save.owned)].filter(i=>item(i));save.coins=Math.max(0,save.earned-save.owned.reduce((a,i)=>a+item(i).price,0))};recount();
 const rank=()=>1+Math.floor(save.earned/PER);
 let cloud=null,cloudT=0;
 const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
 const push=()=>{clearTimeout(cloudT);if(cloud)cloudT=setTimeout(()=>cloud.set(JSON.parse(JSON.stringify({earned:save.earned,owned:save.owned,wear:save.wear,line:save.line&&{...save.line,path:JSON.stringify(save.line.path||[])},quiz:save.quiz,best:save.best}))).catch(()=>{}),1500)};
 const store=()=>{local();push()};
-const showWallet=()=>{document.querySelectorAll('.wallet').forEach(e=>e.textContent=num(save.coins));document.querySelectorAll('.points').forEach(e=>e.textContent=num(save.points));const left=PER-save.earned%PER;document.querySelectorAll('.rk').forEach(e=>e.textContent=`Rank ${num(rank())}, next in ${num(left)} C`);document.querySelector('.rs').textContent=`Rank ${num(rank())}`;document.querySelectorAll('.rkb').forEach(e=>e.style.width=save.earned%PER/PER*100+'%')};
+const showWallet=()=>{document.querySelectorAll('.wallet').forEach(e=>e.textContent=num(save.coins));document.querySelectorAll('.points').forEach(e=>e.textContent=num(save.points));const left=PER-save.earned%PER;document.querySelectorAll('.rk').forEach(e=>e.textContent=`Rank ${num(rank())}, next in ${num(left)} P`);document.querySelector('.rs').textContent=`Rank ${num(rank())}`;document.querySelectorAll('.rkb').forEach(e=>e.style.width=save.earned%PER/PER*100+'%')};
 let toastT;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,2600)};
 const pay=n=>{if(n>0){const r0=rank();save.earned+=n;recount();store();showWallet();if(rank()>r0){const nw=Math.floor(rank()/TIER)>Math.floor(r0/TIER);toast(`Rank ${num(rank())} reached!`+(nw?' 10 new avatar items are open.':''));setTimeout(()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*90)),260)}beep(880,.09);setTimeout(()=>beep(1320,.16),90)}};
 let ac;

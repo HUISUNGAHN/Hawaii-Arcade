@@ -1,6 +1,6 @@
 # Hawaii Arcade
 
-Thirty small browser games on a sunset beach. Win coins (C) to raise your rank, and spend points (P) to dress up your avatar.
+Thirty small browser games on a sunset beach. Win coins (C) to dress up your avatar, and collect points (P) to raise your rank.
 
 ![Beach background](beach.jpg)
 
@@ -36,7 +36,7 @@ Download this repository and open `index.html` in a browser. There is nothing to
 
 | Game | Goal | Coins |
 | --- | --- | --- |
-| Fox Hunt | Catch 3 foxes on a board | 100 C within 100 moves, then 50 C |
+| Fox Hunt | Chase 3 foxes across islands joined by ropes | 100 C within 100 moves, then 50 C |
 | Snowball Fight | Clear the rabbits on snowy Mauna Kea | 100 C within 3 minutes, then 50 C |
 | Bird Hunt | Cross ropes to a nest while a monkey cuts them | 100 C for a win |
 | Animal Battle | Pick 3 animals and battle by level | 100 C for 3 wins, 50 C for 2 |
@@ -62,10 +62,10 @@ Download this repository and open `index.html` in a browser. There is nothing to
 
 ## Ranks and avatar shop
 
-- You start at rank 1. Every 1,000 C raises your rank by 1, and there is no top rank.
-- Every 1 C you win also gives you 1 point (P). Points pay for avatar items. Coins are never spent.
+- You start at rank 1. Every 1,000 points (P) raise your rank by 1, and there is no top rank.
+- Every 1 C you win also gives you 1 P. Coins pay for avatar items. Points are never spent.
 - 10 items (5 clothes and 5 airships) are open at the start, and 10 more open every 10 ranks.
-- Every item costs more than 100 P.
+- Every item costs more than 100 C.
 - Ranks 300 or more above yours stay hidden.
 
 ### Rank Bot
