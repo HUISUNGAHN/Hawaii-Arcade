@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hawaii Arcade</title>
-<meta name="claude:search" content="Hawaii Arcade is a set of six small browser games on a sunset beach: Shape Drawing, Block Stacking, Ball Merge, Line Connect, Perfect Stop and Bridge Builder. Players earn C coins that add up in one wallet. Golden sky, palm trees, hibiscus colours. Coins raise a rank that has no limit and buy an endless supply of avatar clothes and airships. Line Connect has a new puzzle each day. Casual mini games, stacker, number merge, flow puzzle, dress-up shop.">
+<meta name="claude:search" content="Hawaii Arcade is a set of six small browser games on a sunset beach: Shape Drawing, Block Stacking, Ball Merge, Line Connect, Perfect Stop and Bridge Builder. Players earn C coins that add up in one wallet. Golden sky, palm trees, hibiscus colours. Coins raise a rank that has no limit, and each coin gives a point that buys from an endless supply of avatar clothes and airships. Line Connect has a new puzzle each day. Casual mini games, stacker, number merge, flow puzzle, dress-up shop.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Nunito:wght@600;800;900&display=swap">
 <style>
 :root{--ink:#4a2410;--palm:#1f5130;--coral:#e2364a;--sun:#ffc62e;--cream:#fffaf0;--sand:#eab565}
@@ -17,7 +17,9 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 0 
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9d1c30}
 .btn.alt{background:var(--palm);box-shadow:0 4px 0 #0f3019}
 .coins{display:inline-flex;align-items:center;gap:8px;background:var(--cream);border-radius:22px;padding:6px 16px 6px 6px;font-weight:900;font-size:19px;font-variant-numeric:tabular-nums}
-.coins i,.big i{font:900 17px/30px Nunito,sans-serif;width:32px;height:32px;border-radius:50%;background:var(--sun);border:2px solid #c98200;color:#7a4700;text-align:center;flex:none;line-height:28px}
+.coins>span{display:inline-flex;align-items:center;gap:7px}.coins{gap:16px;flex:none}
+.coins i,.big i{font:900 17px/30px Nunito,sans-serif;width:32px;height:32px;border-radius:50%;background:var(--sun);border:2px solid #c98200;color:#7a4700;text-align:center;flex:none;line-height:28px}.coins i.p,.big i.p{background:var(--palm);border-color:#0f3019;color:#fff}
+@media(max-width:560px){.coins{display:grid;gap:3px;font-size:15px;line-height:1.2;padding:5px 12px 5px 6px;border-radius:16px}.coins i{width:22px;height:22px;font-size:12px;line-height:18px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="bg"></div>
@@ -40,10 +42,10 @@ u{display:block;height:8px;border-radius:4px;background:#efd9ae;overflow:hidden;
 .card div{padding:10px 14px 12px}.card h2{font-size:clamp(18px,2.3vw,25px);color:var(--palm)}
 .card p{font-size:14px;margin-top:3px}
 @media(max-width:620px){#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card div{padding:8px 10px 11px}}
-@media(max-width:560px){.top{gap:7px}#me{padding:5px 10px 5px 5px;gap:7px}#mecv{width:46px;height:46px}#me b{font-size:15px;white-space:nowrap}#me .rk{display:none}#me .rs{display:block!important}.top .coins{font-size:16px;padding-right:11px;gap:5px}.top .round{width:44px;height:44px}}
+@media(max-width:560px){.top{gap:7px}#me{padding:5px 10px 5px 5px;gap:7px}#mecv{width:46px;height:46px}#me b{font-size:15px;white-space:nowrap}#me .rk{display:none}#me .rs{display:block!important}.top .round{width:44px;height:44px}}
 </style>
 <main id="home">
- <div class="top"><button id="me" aria-label="Open the avatar shop"><canvas id="mecv" width="120" height="120"></canvas><span><b>Avatar Shop</b><small class="rk"></small><small class="rs" style="display:none"></small><u><s class="rkb"></s></u></span></button><button class="round" id="snd1" aria-label="Sound"></button><span class="coins"><i>C</i><span class="wallet">0</span></span></div>
+ <div class="top"><button id="me" aria-label="Open the avatar shop"><canvas id="mecv" width="120" height="120"></canvas><span><b>Avatar Shop</b><small class="rk"></small><small class="rs" style="display:none"></small><u><s class="rkb"></s></u></span></button><button class="round" id="snd1" aria-label="Sound"></button><span class="coins"><span aria-label="Coins"><i>C</i><span class="wallet">0</span></span><span aria-label="Points"><i class="p">P</i><span class="points">0</span></span></span></div>
  <h1>Hawaii Arcade</h1>
  <div id="cards"></div>
  <canvas id="fly" width="420" height="400" aria-hidden="true" hidden></canvas>
@@ -66,10 +68,10 @@ u{display:block;height:8px;border-radius:4px;background:#efd9ae;overflow:hidden;
 @media(max-width:760px){#shop .cols{grid-template-columns:minmax(0,1fr)}#look{top:6px}#pv{aspect-ratio:14/9;object-fit:cover;object-position:50% 86%}#look>div{padding:8px 14px 12px}#look .row{margin-top:4px}#items{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}}
 </style>
 <main id="shop" hidden>
- <div class="bar"><button class="round" id="back2" aria-label="Back to all games"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3 6 11l8 8"/></svg></button><h2>Avatar Shop</h2><span class="coins"><i>C</i><span class="wallet">0</span></span></div>
+ <div class="bar"><button class="round" id="back2" aria-label="Back to all games"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3 6 11l8 8"/></svg></button><h2>Avatar Shop</h2><span class="coins"><span aria-label="Coins"><i>C</i><span class="wallet">0</span></span><span aria-label="Points"><i class="p">P</i><span class="points">0</span></span></span></div>
  <div class="cols">
   <section id="look"><canvas id="pv" width="1000" height="900" aria-label="Your avatar"></canvas><div><h3 id="pn"></h3><div class="row"><span id="ps"></span><button class="btn" id="pb"></button></div></div></section>
-  <section id="rack"><p style="margin-bottom:12px"><span class="rk"></span><u><s class="rkb"></s></u></p><div class="tabs" id="tabs"></div><div id="items"></div></section>
+  <section id="rack"><p style="margin-bottom:12px"><span class="rk"></span><u><s class="rkb"></s></u></p><p style="font-size:15px;margin-bottom:12px">Every coin (C) you win also gives you 1 point (P). Points buy avatars. Coins stay and raise your rank.</p><div class="tabs" id="tabs"></div><div id="items"></div></section>
  </div>
 </main>
 
@@ -91,7 +93,7 @@ u{display:block;height:8px;border-radius:4px;background:#efd9ae;overflow:hidden;
 </style>
 <main id="play" hidden>
  <div class="bar"><button class="round" id="back" aria-label="Back to all games"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3 6 11l8 8"/></svg></button>
- <h2 id="gt"></h2><button class="round" id="snd2" aria-label="Sound"></button><span class="coins"><i>C</i><span class="wallet">0</span></span></div>
+ <h2 id="gt"></h2><button class="round" id="snd2" aria-label="Sound"></button><span class="coins"><span aria-label="Coins"><i>C</i><span class="wallet">0</span></span><span aria-label="Points"><i class="p">P</i><span class="points">0</span></span></span></div>
  <div id="stage"><canvas id="cv"></canvas><section id="panel" aria-live="polite" hidden></section></div>
  <div id="ctl"></div>
 </main>
@@ -103,7 +105,7 @@ const F=(s,w=900)=>`${w} ${s}px Nunito,"Trebuchet MS",sans-serif`;
 
 /* ---------- wallet, sound ---------- */
 const KEY='hawaii-arcade';
-const num=n=>n.toLocaleString('en-US'),PER=1000,TIER=10,SEE=300; // 1 rank per 1,000 C earned, no limit; 10 new items every 10 ranks; ranks 300 or more ahead stay hidden
+const num=n=>n.toLocaleString('en-US'),PER=1000,TIER=10,SEE=300; // start at rank 1, then 1 rank per 1,000 C earned, no limit; 10 new items every 10 ranks; ranks 300 or more ahead stay hidden
 /* clothes are c0, c1, ... and airships s0, s1, ... without end; every price is above 100 C */
 const CLOTHES=['Aloha Shirt','Hula Skirt','Surf Suit','Sundress','Beach Hoodie','Captain Coat','Explorer Vest','Royal Cape','Space Suit','Ninja Suit'],
  SHIPS=['Balloon','Blimp','Flying Canoe','Pineapple Ship','Whale Ship','Turtle Ship','Sky Galleon','Saucer','Coconut Copter','Rocket'],
@@ -122,13 +124,13 @@ const item=id=>rankBot.get(id||'');
 let save={coins:0,earned:null,owned:[],wear:{},line:null,best:{},mute:false};
 try{save={...save,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 save.earned??=save.coins;
-const recount=()=>{save.owned=[...new Set(save.owned)].filter(i=>item(i));save.coins=Math.max(0,save.earned-save.owned.reduce((a,i)=>a+item(i).price,0))};recount();
-const rank=()=>Math.floor(save.earned/PER);
+const recount=()=>{/* coins only ever grow and set the rank; every coin also gives 1 point, and points pay for avatars */save.coins=save.earned;save.owned=[...new Set(save.owned)].filter(i=>item(i));save.points=Math.max(0,save.earned-save.owned.reduce((a,i)=>a+item(i).price,0))};recount();
+const rank=()=>1+Math.floor(save.earned/PER);
 let cloud=null,cloudT=0;
 const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
 const push=()=>{clearTimeout(cloudT);if(cloud)cloudT=setTimeout(()=>cloud.set(JSON.parse(JSON.stringify({earned:save.earned,owned:save.owned,wear:save.wear,line:save.line&&{...save.line,path:JSON.stringify(save.line.path||[])},best:save.best}))).catch(()=>{}),1500)};
 const store=()=>{local();push()};
-const showWallet=()=>{document.querySelectorAll('.wallet').forEach(e=>e.textContent=num(save.coins));const left=PER-save.earned%PER;document.querySelectorAll('.rk').forEach(e=>e.textContent=`Rank ${num(rank())}, next in ${num(left)} C`);document.querySelector('.rs').textContent=`Rank ${num(rank())}`;document.querySelectorAll('.rkb').forEach(e=>e.style.width=save.earned%PER/PER*100+'%')};
+const showWallet=()=>{document.querySelectorAll('.wallet').forEach(e=>e.textContent=num(save.coins));document.querySelectorAll('.points').forEach(e=>e.textContent=num(save.points));const left=PER-save.earned%PER;document.querySelectorAll('.rk').forEach(e=>e.textContent=`Rank ${num(rank())}, next in ${num(left)} C`);document.querySelector('.rs').textContent=`Rank ${num(rank())}`;document.querySelectorAll('.rkb').forEach(e=>e.style.width=save.earned%PER/PER*100+'%')};
 let toastT;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,3600)};
 const pay=n=>{if(n>0){const r0=rank();save.earned+=n;recount();store();showWallet();if(rank()>r0){const nw=Math.floor(rank()/TIER)>Math.floor(r0/TIER);toast(`Rank ${num(rank())} reached!`+(nw?' 10 new avatar items are open.':''));setTimeout(()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*90)),260)}beep(880,.09);setTimeout(()=>beep(1320,.16),90)}};
 let ac;
@@ -223,7 +225,7 @@ const fitObs=new ResizeObserver(fit);fitObs.observe($('stage'));
 function panel(html,acts,res){const p=$('panel');p.className=res?'res':'';p.innerHTML=html+'<div class="acts"></div>';acts.forEach(([t,f],i)=>{const b=document.createElement('button');b.className='btn'+(i?' alt':'');b.textContent=t;b.onclick=()=>{p.hidden=true;f()};p.lastChild.append(b)});p.hidden=false;p.querySelector('.btn').focus({preventScroll:true})}
 const calc=r=>`<ul class="calc">${r.map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul>`;
 function result(title,rows,coins,acts,paid){if(!paid)pay(coins);const b=save.best[cur.id]||0;if(coins>b){save.best[cur.id]=coins;store()}running=false;
- panel(`<h3>${title}</h3>${calc(rows)}<div class="big"><i>C</i>+${coins.toLocaleString('en-US')}</div>`,acts||[['Play again',begin],['All games',home]],true)}
+ panel(`<h3>${title}</h3>${calc(rows)}<div class="big"><i>C</i>+${num(coins)}<i class="p" style="margin-left:12px">P</i>+${num(coins)}</div>`,acts||[['Play again',begin],['All games',home]],true)}
 function begin(){$('panel').hidden=true;running=true;G.start();fit()}
 const view=v=>{for(const i of['home','play','shop'])$(i).hidden=i!==v;scrollTo(0,0)};
 function home(){G?.leave?.();G=cur=null;running=false;view('home');drawMe();art()}
@@ -393,7 +395,7 @@ function bridgeGame(){const W=720,H=540,cm=20,GY=360;let gap,x0,len,st,t,rot,px,
 
 /* ---------- catalogue ---------- */
 const GAMES=[
-{id:'shape',name:'Shape Drawing',tag:'10 shapes, one stroke each',make:shapeGame,rules:['Draw the shape shown in one stroke and close it. Any size works.','Start from 100 points. Lose 1 for every degree of tilt and 1 for every curve in a side.','Very uneven sides lose points too.','Every 10 points earns 1 C.'],
+{id:'shape',name:'Shape Drawing',tag:'10 shapes, one stroke each',make:shapeGame,rules:['Draw the shape shown in one stroke and close it. Any size works.','Your score starts at 100. Lose 1 for every degree of tilt and 1 for every curve in a side.','Very uneven sides lower the score too.','A score of 90 earns 9 C: 1 C for every 10.'],
  art(g){beach(g,320,180,.3,.75,.2);g.lineJoin='round';for(const[s,x,y,r]of[[ideal(0),66,122,38],[ideal(4),160,112,42],[ideal(9),256,118,36]])for(const[c,w]of[['#fbe2ad',13],['#9a5a20',7]]){g.beginPath();s.forEach(q=>g.lineTo(x+q[0]*r,y+q[1]*r));g.closePath();g.strokeStyle=c;g.lineWidth=w;g.stroke()}}},
 {id:'stack',name:'Block Stacking',tag:'Build a sandy tower',make:stackGame,rules:['The first block is 15 cm wide. Tap to drop the next one.','Whatever hangs over the edge falls off, and the next block is that much shorter.','Each block earns 2 C. A full overlap earns 1 C more.','The tower ends when the top is 1 cm or less, or you miss. Then a palm tree is planted on top!'],
  art(g){beach(g,320,180,.7,.8,.5);[[70,170],[78,150],[92,124],[100,104]].forEach(([x,w],i)=>sandBlock(g,x,146-i*24,w,24,i));drawPalm(g,152,76,.34)}},
@@ -414,7 +416,7 @@ const lockSvg='<svg width="30" height="36" viewBox="0 0 30 36" aria-hidden="true
 const thumb=(c,it)=>{const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,240,200);if(it.kind==='c')person(g,120,190,0,it,2.45);else airship(g,120,106,it,1.12,false)};
 const lazy=new IntersectionObserver(E=>E.forEach(e=>{if(e.isIntersecting){lazy.unobserve(e.target);thumb(e.target,item(e.target.dataset.i))}}),{rootMargin:'300px'});
 const state=it=>save.owned.includes(it.id)?'own':rank()<it.req?'lock':'';
-function label(it){const st=state(it);return st==='own'?(save.wear[it.kind]===it.id?(it.kind==='c'?'Wearing':'Flying'):'Owned'):st?`Rank ${num(it.req)}`:num(it.price)+' C'}
+function label(it){const st=state(it);return st==='own'?(save.wear[it.kind]===it.id?(it.kind==='c'?'Wearing':'Flying'):'Owned'):st?`Rank ${num(it.req)}`:num(it.price)+' P'}
 function paintCard(e){const it=item(e.dataset.i),st=state(it);e.className='it '+st+(pick===it.id?' sel':'');e.querySelector('b').textContent=label(it);const l=e.querySelector('svg');if(st==='lock'&&!l)e.insertAdjacentHTML('beforeend',lockSvg);if(st!=='lock')l?.remove()}
 /* shows ranks up to 299 ahead; long lists are added in pieces while scrolling */
 let queue=[];const more=new IntersectionObserver(E=>{if(E.some(e=>e.isIntersecting))grow()},{rootMargin:'500px'});
@@ -424,14 +426,14 @@ function rack(){const rk=rank(),lim=rk+SEE,groups=[];
  $('tabs').innerHTML=[['c','Clothes'],['s','Airships']].map(([v,l])=>`<button data-t="${v}" aria-pressed="${tab===v}">${l}</button>`).join('')+'<hr>'+[['all','All'],['open',`Open (${num((Math.floor(rk/TIER)+1)*10)})`],['next','Coming next'],['own',`Owned (${save.owned.length})`]].map(([v,l])=>`<button data-f="${v}" aria-pressed="${flt===v}">${l}</button>`).join('');
  if(flt==='own'){const L=save.owned.map(item).filter(i=>i.kind===tab).reverse();for(let i=0;i<L.length;i+=20)groups.push([i?-2:-1,L.slice(i,i+20)])}
  else{for(let q=0;q<lim;q+=TIER)if(flt==='all'||(q<=rk)===(flt==='open'))groups.push([q,rankBot.row(tab,q)]);if(flt==='open')groups.reverse()}
- lazy.disconnect();more.disconnect();queue=groups;$('items').innerHTML=(groups.length?'':'<p id="none">Nothing here yet. Buy your first item with the coins you earn in the games.</p>')+`<p id="end">${flt==='all'||flt==='next'?`Rank Bot never stops making new ranks. Rank ${num(lim)} and above stay hidden until you get closer.`:''}</p>`;grow()}
+ lazy.disconnect();more.disconnect();queue=groups;$('items').innerHTML=(groups.length?'':'<p id="none">Nothing here yet. Every coin you win also gives you 1 point. Buy your first item with points.</p>')+`<p id="end">${flt==='all'||flt==='next'?`Rank Bot never stops making new ranks. Rank ${num(lim)} and above stay hidden until you get closer.`:''}</p>`;grow()}
 function look(){const g=$('pv').getContext('2d'),it=item(pick),c=it?.kind==='c'?it:item(save.wear.c),sh=it?.kind==='s'?it:item(save.wear.s);g.setTransform(2,0,0,2,0,0);beach(g,500,450,.62,.5,.45);const w0=save.wear.c;save.wear.c=c?.id;
  if(sh)airship(g,335,178,sh,1.42);drawPalm(g,460,420,.7);g.fillStyle='#7a3f0a40';g.beginPath();g.ellipse(125,407,54,8,0,0,TAU);g.fill();person(g,125,405,0,c,3.7);save.wear.c=w0;
  const b=$('pb');b.hidden=!it;if(!it){$('pn').textContent='Your avatar';$('ps').textContent='Tap any item to try it on.';return}
  const st=state(it),on=save.wear[it.kind]===it.id;$('pn').textContent=it.name;b.disabled=false;
  if(st==='own'){$('ps').textContent=on?(it.kind==='c'?'You are wearing it':'You are flying it'):'You own it';b.textContent=on?(it.kind==='c'?'Take off':'Park it'):(it.kind==='c'?'Wear':'Fly');b.onclick=()=>{on?delete save.wear[it.kind]:save.wear[it.kind]=it.id;store();refresh()}}
- else if(st==='lock'){$('ps').textContent=`${num(it.price)} C, opens at rank ${num(it.req)}`;b.textContent='Locked';b.disabled=true}
- else{const short=it.price-save.coins;$('ps').textContent=short>0?`${num(short)} C more needed`:`Price ${num(it.price)} C`;b.textContent=short>0?`${num(it.price)} C`:'Buy';b.disabled=short>0;b.onclick=()=>{if(save.coins<it.price||state(it))return;save.owned.push(it.id);save.wear[it.kind]=it.id;recount();store();showWallet();beep(784,.12);setTimeout(()=>beep(1175,.25),110);toast(it.name+' is yours!');refresh()}}}
+ else if(st==='lock'){$('ps').textContent=`${num(it.price)} P, opens at rank ${num(it.req)}`;b.textContent='Locked';b.disabled=true}
+ else{const short=it.price-save.points;$('ps').textContent=short>0?`${num(short)} P more needed`:`Price ${num(it.price)} P`;b.textContent=short>0?`${num(it.price)} P`:'Buy';b.disabled=short>0;b.onclick=()=>{if(save.points<it.price||state(it))return;save.owned.push(it.id);save.wear[it.kind]=it.id;recount();store();showWallet();beep(784,.12);setTimeout(()=>beep(1175,.25),110);toast(it.name+' is yours!');refresh()}}}
 function refresh(){look();$('items').querySelectorAll('.it').forEach(paintCard);const f=$('tabs').querySelector('[data-f=own]');if(f)f.textContent=`Owned (${save.owned.length})`}
 function shop(){G?.leave?.();G=cur=null;running=false;pick=null;view('shop');rack();look()}
 $('tabs').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.t)tab=d.t;if(d.f)flt=d.f;rack()};
