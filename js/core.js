@@ -125,7 +125,7 @@ const fitObs=new ResizeObserver(fit);fitObs.observe($('stage'));
 function panel(html,acts,res){const p=$('panel');p.className=res?'res':'';p.innerHTML=html+'<div class="acts"></div>';acts.forEach(([t,f],i)=>{const b=document.createElement('button');b.className='btn'+(i?' alt':'');b.textContent=t;b.onclick=()=>{p.hidden=true;f()};p.lastChild.append(b)});p.hidden=false;p.querySelector('.btn').focus({preventScroll:true})}
 const calc=r=>`<ul class="calc">${r.map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul>`;
 function result(title,rows,coins,acts,paid){if(!paid)pay(coins);const b=save.best[cur.id]||0;if(coins>b){save.best[cur.id]=coins;store()}running=false;
- panel(`<h3>${title}</h3>${calc(rows)}<div class="big"><i>C</i>+${num(coins)}<i class="p" style="margin-left:12px">P</i>+${num(coins)}</div>`,acts||[['Play again',begin],['All games',home]],true)}
+ panel(`<h3>${title}</h3>${calc(rows)}<div class="big"><span><i>C</i>+${num(coins)}</span><span><i class="p">P</i>+${num(coins)}</span></div>`,acts||[['Play again',begin],['All games',home]],true)}
 function begin(){$('panel').hidden=true;running=true;G.start();fit()}
 const view=v=>{for(const i of['home','play','shop'])$(i).hidden=i!==v;scrollTo(0,0)};
 function home(){G?.leave?.();G=cur=null;running=false;view('home');drawMe();art()}

@@ -55,10 +55,10 @@ Download this repository and open `index.html` in a browser. There is nothing to
 | Game | Goal | Coins |
 | --- | --- | --- |
 | Ball Merge | Merge balls with the same number | Sum of all numbers × 2 |
-| Line Connect | Connect 10 pairs, a new puzzle every day | 1,000 C under 5 minutes, halved every extra 5 minutes, 10 C from 20 minutes |
+| Line Connect | Connect 10 pairs, a new puzzle every time | 1,000 C under 5 minutes, halved every extra 5 minutes, 10 C from 20 minutes |
 | Coin Toss | Call heads or tails | Half the bet for a right call, 0 C for a miss |
 | Dice Roll | Guess the number | 100 C exact, 50 C one away |
-| Daily Quiz | 35 questions a day in 7 subjects | 700, 500, 300 or 50 C per answer |
+| Endless Quiz | 5 new questions every time, in 7 subjects | 700, 500, 300 or 50 C per answer |
 
 ## Ranks and avatar shop
 
@@ -72,13 +72,14 @@ Download this repository and open `index.html` in a browser. There is nothing to
 
 The built-in Rank Bot makes the items for each rank without end: names, colours, patterns and prices. The same rank always gets the same items, so nothing has to be stored on a server.
 
-## Puzzle Bot
+## The bots
 
-Line Connect has one new puzzle a day. The built-in Puzzle Bot uses the date as its seed, builds 60 candidate boards, checks that each can be solved and releases the hardest one. It runs in the page, so it needs no server.
+Everything that needs thinking is done by small bots built into the game. They run in the page, so there is no server and no outside AI service.
 
-## Quiz Bot
-
-Every day the built-in Quiz Bot picks 5 questions each in history, math, literature, science, philosophy, religion and engineering. Math questions are made fresh from the date. The other subjects rotate through about 40 questions each.
+- **Puzzle Bot** makes a new Line Connect board for every game. It builds 60 candidates, checks that each can be solved and keeps the hardest one.
+- **Quiz Bot** writes 5 new questions each time in history, math, literature, science, philosophy, religion and engineering. It mixes a fact bank with questions it builds from facts, numbers and logic, and it remembers recent questions so they do not come back.
+- **Judge Bot** marks quiz answers. It accepts other names, small typos, extra words and numbers written as words.
+- **Rank Bot** makes avatar items for every rank without end.
 
 ## Files
 
