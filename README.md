@@ -1,6 +1,6 @@
 # Hawaii Arcade
 
-Thirty small browser games on a sunset beach. Win coins (C) to dress up your avatar, and collect points (P) to raise your rank.
+Thirty-five small browser games on a sunset beach. Win coins (C) to dress up your avatar, and collect points (P) to raise your rank.
 
 ![Beach background](beach.jpg)
 
@@ -18,6 +18,9 @@ Download this repository and open `index.html` in a browser. There is nothing to
 | Obstacle Race | Jump bushes, then dodge birds after 400 steps | Steps × 5 |
 | Surprise Attack | Catch the mole that pops up once in every 30 seconds | Moles × 3 |
 | Bell Ringing | Ring the bell for 3 minutes | Rings × 10 |
+| Kart Race | Race 5 rivals for 3 laps on a new track every time | 100, 70 or 50 C for 1st, 2nd or 3rd |
+| Javelin Throw | Throw farther than your rival, best of 3 | 300 C for a win |
+| Target Shooting | 5 rounds of 5 shots | Your score, up to 250 C |
 
 ### Build and draw
 
@@ -31,6 +34,8 @@ Download this repository and open `index.html` in a browser. There is nothing to
 | Chick Farm | Grow chicks into hens, eggs and more chicks | 1 C per hen, chick and egg |
 | Block Fit | Fill whole rows with four-square shapes | 10 C per row |
 | Treasure Guard | Draw rope walls to keep bees out for 15 seconds | 500 C |
+| House Building | Build a log house in 3 minutes that survives 10 earthquakes | 100 C per quake |
+| Battle Cart | Build a cart and beat the wooden horse | 100 C per round |
 
 ### Hunt and battle
 
@@ -80,12 +85,13 @@ Everything that needs thinking is done by small bots built into the game. They r
 - **Quiz Bot** writes 5 new questions each time in history, math, literature, science, philosophy, religion and engineering. It mixes a fact bank with questions it builds from facts, numbers and logic, and it remembers recent questions so they do not come back.
 - **Judge Bot** marks quiz answers. It accepts other names, small typos, extra words and numbers written as words.
 - **Rank Bot** makes avatar items for every rank without end.
+- **Fox Bot**, **Racer Bots** and **Horse Bot** play against you in Fox Hunt, Kart Race and Battle Cart.
 
 ## Files
 
 - `index.html`: the page and its styles
 - `js/core.js`: coins, ranks, drawing and the game shell
-- `js/games-1.js`, `js/games-2.js`, `js/games-3.js`, `js/games-4.js`, `js/quiz.js`: the games
+- `js/games-1.js`, `js/games-2.js`, `js/games-3.js`, `js/games-4.js`, `js/games-5.js`, `js/quiz.js`: the games
 - `js/app.js`: home screen, avatar shop and saving
 - `beach.jpg`: the background picture
 
