@@ -130,7 +130,7 @@ function begin(){$('panel').hidden=true;running=true;G.start();fit()}
 const view=v=>{for(const i of['home','play','shop'])$(i).hidden=i!==v;scrollTo(0,0)};
 function home(){G?.leave?.();G=cur=null;running=false;view('home');drawMe();art()}
 function open(id){cur=GAMES.find(x=>x.id===id);G=cur.make();view('play');$('gt').textContent=cur.name;ctl();running=false;G.start();fit();if(G.intro?.())return;panel(`<h3>${cur.name}</h3>${G.lead||''}<ul>${cur.rules.map(r=>`<li>${r}</li>`).join('')}</ul>`,[['Play',begin]])}
-function frame(t){requestAnimationFrame(frame);const dt=Math.min(.033,(t-last)/1000||0);last=t;tick=t/1000;if(G)repairBot.safe('frame',()=>{if(running||G.always)G.update?.(dt);if(!G)return;ctx.setTransform(cv.width/G.w,0,0,cv.height/G.h,0,0);G.draw(ctx)})}
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(.033,(t-last)/1000||0);last=t;tick=t/1000;if(G)repairBot.frame(dt)}
 const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*G.w/r.width,(e.clientY-r.top)*G.h/r.height]};
 cv.onpointerdown=e=>{if(!running)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch{}repairBot.safe('tap',()=>G.down?.(...pos(e)))};
 cv.onpointermove=e=>{if(running)repairBot.safe('tap',()=>G.move?.(...pos(e)))};

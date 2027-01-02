@@ -100,7 +100,7 @@ Everything that needs thinking is done by small bots built into the game. They r
 - **Quiz Bot** writes 5 new questions each time in history, math, literature, science, philosophy, religion and engineering. It mixes a fact bank with questions it builds from facts, numbers and logic, and it remembers recent questions so they do not come back.
 - **Judge Bot** marks quiz answers. It accepts other names, small typos, extra words and numbers written as words.
 - **Rank Bot** makes avatar items for every rank without end.
-- **Repair Bot** corrects errors by itself while you play. It skips broken frames, saves your score and restarts a game that fails or freezes, mends damaged progress from a backup and fetches files that did not load. Its button on the home screen test-plays every game.
+- **Repair Bot** corrects errors by itself, small ones too. It looks at the page four times a second, skips a broken frame while the picture stays, lets go of stuck keys, puts back a wrong size or screen, recounts coins and mends damaged progress from a backup. A game that stays broken or freezes is restarted with its score saved where possible. While the home screen is idle it quietly test-plays every game.
 - **Fox Bot**, **Racer Bots**, **Horse Bot**, **Tower Bot**, **Code Bot**, **War Bot** and others play against you. Code Bot writes a new program for every map.
 
 ## Files

@@ -1,5 +1,5 @@
 /* Hawaii Arcade: home screen, avatar shop and saving. Loaded last. */
-const art=()=>GAMES.forEach(q=>{const c=$('art-'+q.id),g=c.getContext('2d');g.setTransform(2,0,0,2,0,0);q.art(g)});
+const art=()=>GAMES.forEach(q=>repairBot.safe('card',()=>{const c=$('art-'+q.id),g=c.getContext('2d');g.setTransform(2,0,0,2,0,0);q.art(g)}));
 const SETS=['Action','Build and draw','Hunt and battle','Luck and wits'];
 $('cards').innerHTML=SETS.map(t=>`<section><h2 class="set">${t}</h2><div class="grid">${GAMES.filter(q=>q.set===t).map(q=>`<button class="card" id="card-${q.id}"><canvas id="art-${q.id}" width="640" height="360" aria-hidden="true"></canvas><div><h3>${q.name}</h3><p>${q.tag}</p></div></button>`).join('')}</div></section>`).join('');
 GAMES.forEach(q=>$('card-'+q.id).onclick=()=>{repairBot.safe('tap',()=>open(q.id));if(!G?.draw)home()});
