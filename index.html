@@ -34,6 +34,7 @@ u{display:block;height:8px;border-radius:4px;background:#efd9ae;overflow:hidden;
 #toast{position:fixed;left:50%;top:74px;pointer-events:none;transform:translateX(-50%);z-index:9;background:var(--palm);color:#fff;border-radius:18px;padding:12px 24px;font-weight:900;font-size:19px;text-align:center;box-shadow:0 8px 24px #4a241080;width:max-content;max-width:92vw}
 .round{width:46px;height:46px;border-radius:50%;background:var(--cream);display:grid;place-items:center;padding:0;flex:none}
 #home h1{font-size:clamp(46px,10vw,104px);text-align:center;color:var(--coral);paint-order:stroke;-webkit-text-stroke:12px var(--cream);margin:clamp(6px,2vh,40px) 0 clamp(18px,5vh,80px);filter:drop-shadow(0 5px 0 #b8741f)}
+#repair{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;background:var(--cream);border-radius:18px;padding:16px 20px;margin-top:28px;box-shadow:0 5px 0 #b8741f}#repair div{flex:1 1 240px}#repair h2{font-size:24px;color:var(--palm)}#repair ul{margin:6px 0 0;padding-left:20px;font-size:15px}#repair ul:empty{display:none}#repair svg{flex:none}
 #cards{display:grid;gap:26px;margin-top:auto}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}.set{font-size:28px;color:var(--ink);paint-order:stroke;-webkit-text-stroke:7px var(--cream);margin:0 0 10px 4px}
 .card{padding:0;display:flex;flex-direction:column;justify-content:flex-start;background:var(--cream);border-radius:18px;overflow:hidden;text-align:left;box-shadow:0 5px 0 #b8741f,0 14px 26px #7a3f0a40;transition:transform .15s}
 .card:hover{transform:translateY(-5px)}
@@ -47,6 +48,7 @@ u{display:block;height:8px;border-radius:4px;background:#efd9ae;overflow:hidden;
  <div class="top"><button id="me" aria-label="Open the avatar shop"><canvas id="mecv" width="120" height="120"></canvas><span><b>Avatar Shop</b><small class="rk"></small><small class="rs" style="display:none"></small><u><s class="rkb"></s></u></span></button><button class="round" id="snd1" aria-label="Sound"></button><span class="coins"><span aria-label="Coins"><i>C</i><span class="wallet">0</span></span><span aria-label="Points"><i class="p">P</i><span class="points">0</span></span></span></div>
  <h1>Hawaii Arcade</h1>
  <div id="cards"></div>
+ <section id="repair"></section>
  <canvas id="fly" width="420" height="400" aria-hidden="true" hidden></canvas>
 </main>
 <div id="toast" role="status" hidden></div>
@@ -99,6 +101,7 @@ u{display:block;height:8px;border-radius:4px;background:#efd9ae;overflow:hidden;
  <div id="ctl"></div>
 </main>
 
+<script src="js/repair.js"></script>
 <script src="js/core.js"></script>
 <script src="js/games-1.js"></script>
 <script src="js/games-2.js"></script>

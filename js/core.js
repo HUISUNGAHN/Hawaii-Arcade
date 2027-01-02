@@ -21,19 +21,19 @@ const rankBot={made:new Map,
  row:(kind,req)=>[0,1,2,3,4].map(j=>rankBot.get(kind+(req/TIER*5+j)))};
 const item=id=>rankBot.get(id||'');
 let save={coins:0,earned:null,owned:[],wear:{},line:null,quiz:null,best:{},mute:false};
-try{save={...save,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
-save.earned??=save.coins;
+save={...save,...repairBot.load(KEY)};
+save.earned??=save.coins;if(repairBot.mend(save))repairBot.note('Mended your saved progress');
 const recount=()=>{/* points only ever grow and set the rank; coins pay for avatars. Every coin won gives 1 point too */save.points=save.earned;save.owned=[...new Set(save.owned)].filter(i=>item(i));save.coins=Math.max(0,save.earned-save.owned.reduce((a,i)=>a+item(i).price,0))};recount();
 const rank=()=>1+Math.floor(save.earned/PER);
 let cloud=null,cloudT=0;
-const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
-const push=()=>{clearTimeout(cloudT);if(cloud)cloudT=setTimeout(()=>cloud.set(JSON.parse(JSON.stringify({earned:save.earned,owned:save.owned,wear:save.wear,line:save.line&&{...save.line,path:JSON.stringify(save.line.path||[])},quiz:save.quiz,best:save.best}))).catch(()=>{}),1500)};
+const local=()=>{if(repairBot.test)return;try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
+const push=()=>{if(repairBot.test)return;clearTimeout(cloudT);if(cloud)cloudT=setTimeout(()=>cloud.set(JSON.parse(JSON.stringify({earned:save.earned,owned:save.owned,wear:save.wear,line:save.line&&{...save.line,path:JSON.stringify(save.line.path||[])},quiz:save.quiz,best:save.best}))).catch(()=>{}),1500)};
 const store=()=>{local();push()};
-const showWallet=()=>{document.querySelectorAll('.wallet').forEach(e=>e.textContent=num(save.coins));document.querySelectorAll('.points').forEach(e=>e.textContent=num(save.points));const left=PER-save.earned%PER;document.querySelectorAll('.rk').forEach(e=>e.textContent=`Rank ${num(rank())}, next in ${num(left)} P`);document.querySelector('.rs').textContent=`Rank ${num(rank())}`;document.querySelectorAll('.rkb').forEach(e=>e.style.width=save.earned%PER/PER*100+'%')};
-let toastT;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,2600)};
-const pay=n=>{if(n>0){const r0=rank();save.earned+=n;recount();store();showWallet();if(rank()>r0){const nw=Math.floor(rank()/TIER)>Math.floor(r0/TIER);toast(`Rank ${num(rank())} reached!`+(nw?' 10 new avatar items are open.':''));setTimeout(()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*90)),260)}beep(880,.09);setTimeout(()=>beep(1320,.16),90)}};
+const showWallet=()=>{if(repairBot.test)return;document.querySelectorAll('.wallet').forEach(e=>e.textContent=num(save.coins));document.querySelectorAll('.points').forEach(e=>e.textContent=num(save.points));const left=PER-save.earned%PER;document.querySelectorAll('.rk').forEach(e=>e.textContent=`Rank ${num(rank())}, next in ${num(left)} P`);document.querySelector('.rs').textContent=`Rank ${num(rank())}`;document.querySelectorAll('.rkb').forEach(e=>e.style.width=save.earned%PER/PER*100+'%')};
+let toastT;const toast=t=>{if(repairBot.test)return;$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,2600)};
+const pay=n=>{if(repairBot.test)return;if(!Number.isFinite(n)){repairBot.note('Stopped a reward with a lost number');return}n=Math.floor(n);if(n>0){const r0=rank();save.earned+=n;recount();store();showWallet();if(rank()>r0){const nw=Math.floor(rank()/TIER)>Math.floor(r0/TIER);toast(`Rank ${num(rank())} reached!`+(nw?' 10 new avatar items are open.':''));setTimeout(()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.16),i*90)),260)}beep(880,.09);setTimeout(()=>beep(1320,.16),90)}};
 let ac;
-function beep(f,d=.08,type='triangle',v=.12){if(save.mute)return;try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}}
+function beep(f,d=.08,type='triangle',v=.12){if(save.mute||repairBot.test)return;try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}}
 const sndIcon=()=>['snd1','snd2'].forEach(i=>{$(i).innerHTML=`<svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M4 10h4l6-5v16l-6-5H4z"/>${save.mute?'<path d="m18 10 5 6m0-6-5 6"/>':'<path d="M18 9c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/>'}</svg>`;$(i).setAttribute('aria-pressed',!save.mute);$(i).onclick=()=>{save.mute=!save.mute;store();sndIcon();beep(660)}});
 
 /* ---------- beach art, shared by every game ---------- */
@@ -119,23 +119,23 @@ function ball(g,x,y,r,n){const c=BALL[(n-1)%10];circle(g,x,y,r,c);g.strokeStyle=
 /* ---------- shell ---------- */
 const GAMES=[]; // each games file adds its own
 const cv=$('cv'),ctx=cv.getContext('2d');let G=null,cur=null,dpr=1,last=0,running=false,tick=0;
-const ctl=(...b)=>{$('ctl').replaceChildren(...b.map(([t,f,c='btn alt',lab])=>{const e=document.createElement('button');e.textContent=t;e.className=c;e.onclick=v=>{f();if(v.detail)e.blur()};if(lab)e.setAttribute('aria-label',lab);return e}));fit()};
-function fit(){if(!G)return;const s=$('stage'),k=Math.min((s.clientWidth-14)/G.w,(s.clientHeight-14)/G.h);dpr=Math.min(2,devicePixelRatio||1);cv.style.width=G.w*k+'px';cv.style.height=G.h*k+'px';cv.width=G.w*k*dpr;cv.height=G.h*k*dpr}
+const ctl=(...b)=>{$('ctl').replaceChildren(...b.map(([t,f,c='btn alt',lab])=>{const e=document.createElement('button');e.textContent=t;e.className=c;e.onclick=v=>{repairBot.safe('tap',f);if(v.detail)e.blur()};if(lab)e.setAttribute('aria-label',lab);return e}));fit()};
+function fit(){if(!G||repairBot.test)return;const s=$('stage'),k=Math.min((s.clientWidth-14)/G.w,(s.clientHeight-14)/G.h);dpr=Math.min(2,devicePixelRatio||1);cv.style.width=G.w*k+'px';cv.style.height=G.h*k+'px';cv.width=G.w*k*dpr;cv.height=G.h*k*dpr}
 const fitObs=new ResizeObserver(fit);fitObs.observe($('stage'));
-function panel(html,acts,res){const p=$('panel');p.className=res?'res':'';p.innerHTML=html+'<div class="acts"></div>';acts.forEach(([t,f],i)=>{const b=document.createElement('button');b.className='btn'+(i?' alt':'');b.textContent=t;b.onclick=()=>{p.hidden=true;f()};p.lastChild.append(b)});p.hidden=false;p.querySelector('.btn').focus({preventScroll:true})}
+function panel(html,acts,res){if(repairBot.test)return;const p=$('panel');p.className=res?'res':'';p.innerHTML=html+'<div class="acts"></div>';acts.forEach(([t,f],i)=>{const b=document.createElement('button');b.className='btn'+(i?' alt':'');b.textContent=t;b.onclick=()=>{p.hidden=true;repairBot.safe('tap',f)};p.lastChild.append(b)});p.hidden=false;p.querySelector('.btn').focus({preventScroll:true})}
 const calc=r=>`<ul class="calc">${r.map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul>`;
-function result(title,rows,coins,acts,paid){if(!paid)pay(coins);const b=save.best[cur.id]||0;if(coins>b){save.best[cur.id]=coins;store()}running=false;
+function result(title,rows,coins,acts,paid){if(repairBot.test){running=false;return}if(!Number.isFinite(coins)){repairBot.note('Corrected a score with a lost number');coins=0}if(!paid)pay(coins);const b=save.best[cur.id]||0;if(coins>b){save.best[cur.id]=coins;store()}running=false;
  panel(`<h3>${title}</h3>${calc(rows)}<div class="big"><span><i>C</i>+${num(coins)}</span><span><i class="p">P</i>+${num(coins)}</span></div>`,acts||[['Play again',begin],['All games',home]],true)}
 function begin(){$('panel').hidden=true;running=true;G.start();fit()}
 const view=v=>{for(const i of['home','play','shop'])$(i).hidden=i!==v;scrollTo(0,0)};
 function home(){G?.leave?.();G=cur=null;running=false;view('home');drawMe();art()}
 function open(id){cur=GAMES.find(x=>x.id===id);G=cur.make();view('play');$('gt').textContent=cur.name;ctl();running=false;G.start();fit();if(G.intro?.())return;panel(`<h3>${cur.name}</h3>${G.lead||''}<ul>${cur.rules.map(r=>`<li>${r}</li>`).join('')}</ul>`,[['Play',begin]])}
-function frame(t){requestAnimationFrame(frame);const dt=Math.min(.033,(t-last)/1000||0);last=t;tick=t/1000;if(!G)return;if(running||G.always)G.update?.(dt);if(!G)return;ctx.setTransform(cv.width/G.w,0,0,cv.height/G.h,0,0);G.draw(ctx)}
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(.033,(t-last)/1000||0);last=t;tick=t/1000;if(G)repairBot.safe('frame',()=>{if(running||G.always)G.update?.(dt);if(!G)return;ctx.setTransform(cv.width/G.w,0,0,cv.height/G.h,0,0);G.draw(ctx)})}
 const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*G.w/r.width,(e.clientY-r.top)*G.h/r.height]};
-cv.onpointerdown=e=>{if(!running)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch{}G.down?.(...pos(e))};
-cv.onpointermove=e=>{if(running)G.move?.(...pos(e))};
-cv.onpointerup=cv.onpointercancel=e=>{if(running)G.up?.(...pos(e))};
-addEventListener('keydown',e=>{if(!G||!running||e.target.closest?.('button'))return;if(e.code==='Space'){e.preventDefault();if(!e.repeat)G.press?.()}if(e.code.startsWith('Arrow')){e.preventDefault();G.arrow?.(e.code)}});
+cv.onpointerdown=e=>{if(!running)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch{}repairBot.safe('tap',()=>G.down?.(...pos(e)))};
+cv.onpointermove=e=>{if(running)repairBot.safe('tap',()=>G.move?.(...pos(e)))};
+cv.onpointerup=cv.onpointercancel=e=>{if(running)repairBot.safe('tap',()=>G.up?.(...pos(e)))};
+addEventListener('keydown',e=>{if(!G||!running||e.target.closest?.('button'))return;if(e.code==='Space'){e.preventDefault();if(!e.repeat)repairBot.safe('tap',()=>G.press?.())}if(e.code.startsWith('Arrow')){e.preventDefault();repairBot.safe('tap',()=>G.arrow?.(e.code))}});
 const keys=new Set;addEventListener('keydown',e=>{if(e.code.startsWith('Arrow'))keys.add(e.code)});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
 addEventListener('keyup',e=>{if(G&&running&&e.code==='Space')G.release?.()});
 $('back').onclick=home;

@@ -2,7 +2,7 @@
 const art=()=>GAMES.forEach(q=>{const c=$('art-'+q.id),g=c.getContext('2d');g.setTransform(2,0,0,2,0,0);q.art(g)});
 const SETS=['Action','Build and draw','Hunt and battle','Luck and wits'];
 $('cards').innerHTML=SETS.map(t=>`<section><h2 class="set">${t}</h2><div class="grid">${GAMES.filter(q=>q.set===t).map(q=>`<button class="card" id="card-${q.id}"><canvas id="art-${q.id}" width="640" height="360" aria-hidden="true"></canvas><div><h3>${q.name}</h3><p>${q.tag}</p></div></button>`).join('')}</div></section>`).join('');
-GAMES.forEach(q=>$('card-'+q.id).onclick=()=>open(q.id));
+GAMES.forEach(q=>$('card-'+q.id).onclick=()=>{repairBot.safe('tap',()=>open(q.id));if(!G?.draw)home()});
 /* ---------- avatar shop ---------- */
 let tab='c',flt='all',pick=null;
 const lockSvg='<svg width="30" height="36" viewBox="0 0 30 36" aria-hidden="true"><path d="M8 16v-6a7 7 0 0 1 14 0v6" fill="none" stroke="#4a2410" stroke-width="4"/><rect x="3" y="15" width="24" height="19" rx="5" fill="#4a2410"/><circle cx="15" cy="24" r="3.4" fill="#ffc62e"/></svg>';
@@ -39,5 +39,5 @@ function merge(d){if(!d)return;save.earned=Math.max(save.earned,Number(d.earned)
  const z=d.quiz;if(z?.v===2&&z.sub&&cur?.id!=='quiz'){const y=save.quiz?.v===2?save.quiz:{v:2,sub:{},seen:{}};for(const s of SUBJECTS){const a=z.sub[s],b=y.sub[s];if(!a||!okSeed(a.seed)||!Array.isArray(a.got))continue;const n=Number(a.n)||1;if(!b||n>b.n||n===b.n&&a.got.length>b.got.length){y.sub[s]={n,seed:a.seed,got:a.got.filter(v=>[0,50,300,500,700].includes(v)).slice(0,5)};y.seen[s]=(Array.isArray(z.seen?.[s])?z.seen[s]:[]).filter(h=>/^[a-z0-9]{1,8}$/.test(h))}}save.quiz=y}
  recount();local();showWallet();drawMe();if(!$('shop').hidden){rack();look()}}
 (async()=>{try{const[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const ref=db.doc(`data/users/${id}/save`),sn=await ref.get();merge(sn.exists?sn.data():null);if(sn.metadata?.fromCache)return;cloud=ref;push()}catch{}})();
-art();document.fonts?.ready.then(art);showWallet();drawMe();sndIcon();requestAnimationFrame(frame);
+art();document.fonts?.ready.then(art);showWallet();drawMe();sndIcon();repairBot.start();requestAnimationFrame(frame);
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({game:$('shop').hidden?cur?.id||null:'shop'}));const boot=d=>{if(d?.game==='shop')return shop();if(d?.game&&GAMES.some(q=>q.id===d.game))open(d.game)};hot?.ready?hot.ready(boot):boot(hot?.data);

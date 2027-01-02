@@ -85,11 +85,13 @@ Everything that needs thinking is done by small bots built into the game. They r
 - **Quiz Bot** writes 5 new questions each time in history, math, literature, science, philosophy, religion and engineering. It mixes a fact bank with questions it builds from facts, numbers and logic, and it remembers recent questions so they do not come back.
 - **Judge Bot** marks quiz answers. It accepts other names, small typos, extra words and numbers written as words.
 - **Rank Bot** makes avatar items for every rank without end.
+- **Repair Bot** corrects errors by itself while you play. It skips broken frames, saves your score and restarts a game that fails or freezes, mends damaged progress from a backup and fetches files that did not load. Its button on the home screen test-plays every game.
 - **Fox Bot**, **Racer Bots** and **Horse Bot** play against you in Fox Hunt, Kart Race and Battle Cart.
 
 ## Files
 
 - `index.html`: the page and its styles
+- `js/repair.js`: Repair Bot
 - `js/core.js`: coins, ranks, drawing and the game shell
 - `js/games-1.js`, `js/games-2.js`, `js/games-3.js`, `js/games-4.js`, `js/games-5.js`, `js/quiz.js`: the games
 - `js/app.js`: home screen, avatar shop and saving
