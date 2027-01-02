@@ -1,6 +1,6 @@
 # Hawaii Arcade
 
-Thirty-five small browser games on a sunset beach. Win coins (C) to dress up your avatar, and collect points (P) to raise your rank.
+Fifty small browser games on a sunset beach. Win coins (C) to dress up your avatar, and collect points (P) to raise your rank.
 
 ![Beach background](beach.jpg)
 
@@ -21,6 +21,10 @@ Download this repository and open `index.html` in a browser. There is nothing to
 | Kart Race | Race 5 rivals for 3 laps on a new track every time | 100, 70 or 50 C for 1st, 2nd or 3rd |
 | Javelin Throw | Throw farther than your rival, best of 3 | 300 C for a win |
 | Target Shooting | 5 rounds of 5 shots | Your score, up to 250 C |
+| Hall of Snow | Push a growing snowball over rocks and trees for 3 minutes | Knocked down × 3 |
+| Home Run | Hit a ball every 10 seconds for 3 minutes | Hits × 15 |
+| Dunk Shot | Shoot into the hoop on the wall for 3 minutes | 50 C per basket |
+| Bullet Badminton | Hit back 50 water shots | Hits × 10 |
 
 ### Build and draw
 
@@ -36,6 +40,7 @@ Download this repository and open `index.html` in a browser. There is nothing to
 | Treasure Guard | Draw rope walls to keep bees out for 15 seconds | 500 C |
 | House Building | Build a log house in 3 minutes that survives 10 earthquakes | 100 C per quake |
 | Battle Cart | Build a cart and beat the wooden horse | 100 C per round |
+| Island Farm | Grow crops and sell sacks, 10 per harvest | 50 C per sack |
 
 ### Hunt and battle
 
@@ -54,6 +59,13 @@ Download this repository and open `index.html` in a browser. There is nothing to
 | Beach Infantry | Move in and hit the crab captain 5 times | 100 C for a win |
 | Naval Battle | Sink the pirates with 5 cannons or a charge | 100 C for a win |
 | Hall of Arrows | Shoot tikis with 50 kinds of arrows | 10 C per tiki, +1,000 C for a one-arrow win |
+| Maze Hunt | Splash 7 crabs in a new maze | 100 C per crab |
+| Space Clash | Ram ships before they ram you | 150 C per ship |
+| Base War | Take every red base | 500 C for a win |
+| Hill Defense | Stop crabs before 7 reach the wall | 10 C per crab, minus 100 C per extra blaster |
+| Snowman Spies | Find the crabs disguised as snowmen | 100 C per spy |
+| Tiny Land | Beat 10 crabs one fifth your size | 100 C per crab |
+| Donut Ring | Shoot 3 crabs while running round a donut | 50 C per crab |
 
 ### Luck and wits
 
@@ -64,6 +76,9 @@ Download this repository and open `index.html` in a browser. There is nothing to
 | Coin Toss | Call heads or tails | Half the bet for a right call, 0 C for a miss |
 | Dice Roll | Guess the number | 100 C exact, 50 C one away |
 | Endless Quiz | 5 new questions every time, in 7 subjects | 700, 500, 300 or 50 C per answer |
+| Burger Builder | Remember and stack 5 toppings in order | 300 C if perfect, 150 C with up to 2 mistakes |
+| Tower Battle | Send 5 fighters against a rival, one per floor | 1,000 C for a win |
+| Coding War | Program a tank to beat Code Bot | 100 C for a win |
 
 ## Ranks and avatar shop
 
@@ -86,14 +101,14 @@ Everything that needs thinking is done by small bots built into the game. They r
 - **Judge Bot** marks quiz answers. It accepts other names, small typos, extra words and numbers written as words.
 - **Rank Bot** makes avatar items for every rank without end.
 - **Repair Bot** corrects errors by itself while you play. It skips broken frames, saves your score and restarts a game that fails or freezes, mends damaged progress from a backup and fetches files that did not load. Its button on the home screen test-plays every game.
-- **Fox Bot**, **Racer Bots** and **Horse Bot** play against you in Fox Hunt, Kart Race and Battle Cart.
+- **Fox Bot**, **Racer Bots**, **Horse Bot**, **Tower Bot**, **Code Bot**, **War Bot** and others play against you. Code Bot writes a new program for every map.
 
 ## Files
 
 - `index.html`: the page and its styles
 - `js/repair.js`: Repair Bot
 - `js/core.js`: coins, ranks, drawing and the game shell
-- `js/games-1.js`, `js/games-2.js`, `js/games-3.js`, `js/games-4.js`, `js/games-5.js`, `js/quiz.js`: the games
+- `js/games-1.js`, `js/games-2.js`, `js/games-3.js`, `js/games-4.js`, `js/games-5.js`, `js/games-6.js`, `js/games-7.js`, `js/quiz.js`: the games
 - `js/app.js`: home screen, avatar shop and saving
 - `beach.jpg`: the background picture
 
