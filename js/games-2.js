@@ -2,7 +2,7 @@
 /* ---------- shared vacation sprites ---------- */
 const hud=(g,W,l,r,c)=>{if(l!=null)text(g,l,18,26,23,'#4a2410','left','#fff3cf');if(r!=null)text(g,r,W-18,26,23,'#4a2410','right','#fff3cf');if(c!=null)text(g,c,W/2,26,23,'#b01c33','center','#fff3cf')};
 const clock=s=>`${Math.max(0,s)/60|0}:${String((Math.max(0,s)|0)%60).padStart(2,'0')}`;
-const stopBtn=f=>['Stop and collect',()=>{if(running)f()},'btn'];
+const stopBtn=f=>['Stop and collect',()=>{if(running){fairBot.quit=true;f()}},'btn'];
 const mark=c=>{pay(c);if(c>(save.best[cur.id]||0)){save.best[cur.id]=c;store()}};
 const ell=(g,x,y,a,b,c,r=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,r,0,TAU);g.fill()};
 const poly=(g,c,...p)=>{g.fillStyle=c;g.beginPath();p.forEach(q=>g.lineTo(...q));g.closePath();g.fill()};
@@ -64,7 +64,7 @@ function wallGame(){const cm=28,BW=84,BH=28,W=600,H=620,X0=27,X1=573,GY=560;let 
  land(){const f=fall;fall=null;n0=b.length;let bad='';if(f.r>0){const u=row(f.r-1),d=Math.min(...u.map(q=>Math.abs(q.x-f.x)));if(d>=1.5*cm)bad=`${(d/cm).toFixed(1)} cm off the brick below`;else if(u.length<5)bad='The row below had fewer than 5 bricks'}
   b.push({x:f.x,r:f.r});if(bad){dead=.01;msg=bad;for(const q of b){q.vx=rnd(-150,150);q.vy=rnd(-260,-20);q.a=0;q.va=rnd(-5,5);q.px=q.x;q.py=sy(q.r)}beep(110,.5,'sawtooth')}else{beep(200,.09);beep(520+f.r*30,.05)}},
  update(dt){const top=b.length?Math.max(...b.map(q=>q.r)):0;if(!dead)cam+=(Math.max(0,(top-9)*BH)-cam)*Math.min(1,dt*5);
-  if(fall){fall.v+=2600*dt;fall.y+=fall.v*dt;if(fall.y>=sy(fall.r))this.land()}else if(!dead){const v=170+Math.min(260,b.length*3.5);mv.x+=mv.d*v*dt;if(mv.x<X0){mv.x=X0;mv.d=1}if(mv.x>X1-BW){mv.x=X1-BW;mv.d=-1}}
+  if(fall){fall.v+=2600*dt;fall.y+=fall.v*dt;if(fall.y>=sy(fall.r))this.land()}else if(!dead){const v=(170+Math.min(260,b.length*3.5))*hard();mv.x+=mv.d*v*dt;if(mv.x<X0){mv.x=X0;mv.d=1}if(mv.x>X1-BW){mv.x=X1-BW;mv.d=-1}}
   if(dead){dead+=dt;for(const q of b){q.vy+=1100*dt;q.px+=q.vx*dt;q.py=Math.min(GY-BH/2,q.py+q.vy*dt);q.a+=q.py<GY-BH/2?q.va*dt:0}if(dead>1.5&&running)result('The wall fell down!',[[msg,''],['Bricks before the fall',n0],[`${n0} × 3`,n0*3+' C']],n0*3)}},
  brick(g,x,y,i){const c=['#ff8b6e','#f9a36a','#f57f7f'][i%3];rr(g,x+1,y+1,BW-2,BH-2,5,'#b3522f');rr(g,x+1,y+1,BW-2,BH-6,5,c);ell(g,x+20,y+10,8,3,'#ffffff55');circle(g,x+62,y+13,3,'#ffffff40')},
  draw(g){beach(g,W,H,.72,.3,.35);rr(g,X0-12,GY,X1-X0+24,14,6,'#a5682a');
@@ -78,7 +78,7 @@ function raceGame(){const W=720,H=440,GY=350,X=140;let y,vy,hold,obs,d,steps,sp,
  down(){this.press()},up(){this.release()},press(){if(y===0&&!dead){vy=-600;hold=true;beep(420,.08)}},release(){if(hold&&vy<-230)vy=-230;hold=false},arrow(k){if(k==='ArrowUp'){this.press()}},
  update(dt){if(dead){dead+=dt;vy+=1900*dt;y+=vy*dt;if(dead>1)result('What a run!',[[why,''],['Steps',num(steps)],[`${num(steps)} × 5`,num(steps*5)+' C']],steps*5);return}
   sp=Math.min(470,280+steps*.22);d+=sp*dt;steps=Math.floor(d/42);if(y<0||vy<0){vy+=1900*dt;y+=vy*dt;if(y>=0){y=0;vy=0}}
-  next-=sp*dt;if(next<=0){const c=sp*.12;if(steps>400&&Math.random()<.42){const hi=Math.random()<.5;obs.push({x:W+40,w:44,b:1,h:hi?92:30})}else{const n=1+Math.floor(Math.random()*Math.min(3,1+steps/40));obs.push({x:W+20,w:c*n,n,c})}next=sp*rnd(1.15,2)}
+  next-=sp*dt;if(next<=0){const c=sp*.12*hard();if(steps>400&&Math.random()<.42){const hi=Math.random()<.5;obs.push({x:W+40,w:44,b:1,h:hi?92:30})}else{const n=1+Math.floor(Math.random()*Math.min(3,1+steps/40));obs.push({x:W+20,w:c*n,n,c})}next=sp*rnd(1.15,2)/hard()}
   for(const o of obs)o.x-=(sp+(o.b?70:0))*dt;obs=obs.filter(o=>o.x>-140);
   for(const o of obs){if(o.b){if(Math.abs(o.x-X)<26&&-y<o.h+10&&-y+56>o.h-8){dead=.01;why='A seabird got in the way'}}else if(o.x<X+7&&o.x+o.w>X-7&&-y<27){dead=.01;why=`Prickly bush, ${o.n} wide`}}if(dead){vy=-420;beep(140,.4,'sawtooth')}},
  draw(g){beach(g,W,H,.58,.7,.3);for(let i=0;i<4;i++)drawPalm(g,((i*260-d*.35)%1040+1040)%1040-120,GY-24,.62);g.fillStyle='#d99f4f';g.fillRect(0,GY,W,H-GY);g.fillStyle='#f6d290';g.fillRect(0,GY,W,9);for(let i=0;i<12;i++)ell(g,((i*71-d)%(W+80)+W+80)%(W+80)-40,GY+30+i%3*18,14,3,'#c48a3c');
@@ -157,7 +157,7 @@ function birdGame(){const W=720,H=540;let N,E,at,nest,st,t,cut,from,an,msg,moves
    for(let i=0;i<C;i++)for(let j=0;j<R;j++){if(i<C-1&&Math.random()<.93)add(id(i,j),id(i+1,j));if(j<R-1&&Math.random()<.85)add(id(i,j),id(i,j+1));if(i<C-1&&j<R-1){if(Math.random()<.75)add(id(i,j),id(i+1,j+1));if(Math.random()<.75)add(id(i,j+1),id(i+1,j))}}at=id(0,1);nest=[id(4,1),id(4,2)];E=E.filter(e=>key(e.a,e.b)!==key(...nest))}while(gap(E)>5||nb(nest[0]).length<4||nb(nest[1]).length<4);from=at;an=1;st='you';t=0;moves=0;cut=null;msg='Your turn: cross one rope'},
  down(x,y){if(st!=='you')return;const c=nb(at).map(i=>[Math.hypot(N[i][0]-x,N[i][1]-y),i]).sort((a,b)=>a[0]-b[0])[0];if(c&&c[0]<52)this.go(c[1])},
  go(i){from=at;at=i;an=0;moves++;beep(420,.06);if(nest.includes(at)){st='won';t=0;msg='Got one!'}else{st='foe';t=0;msg='The monkey is choosing a rope'}},
- foe(){const live=E.filter(e=>!e.cut);let best=null,top=-1e9;const danger=nest.filter(n=>nb(at).includes(n));if(danger.length)best=live.find(e=>key(e.a,e.b)===key(at,danger[0]));else if(Math.random()<.4)best=live[Math.floor(Math.random()*live.length)];else for(const e of live){e.cut=1;const d=far(at);const v=nest.reduce((s,n)=>s+Math.min(9,d[n]??14),0)*2-nb(at).length*.6-nest.reduce((s,n)=>s+nb(n).length,0)*.9+Math.random()*1.5;e.cut=0;if(v>top){top=v;best=e}}
+ foe(){const live=E.filter(e=>!e.cut);let best=null,top=-1e9;const danger=nest.filter(n=>nb(at).includes(n));if(danger.length)best=live.find(e=>key(e.a,e.b)===key(at,danger[0]));else if(Math.random()<clamp(.4-fairBot.level()*.08,.05,.9))best=live[Math.floor(Math.random()*live.length)];else for(const e of live){e.cut=1;const d=far(at);const v=nest.reduce((s,n)=>s+Math.min(9,d[n]??14),0)*2-nb(at).length*.6-nest.reduce((s,n)=>s+nb(n).length,0)*.9+Math.random()*1.5;e.cut=0;if(v>top){top=v;best=e}}
   best.cut=1;cut={e:best,t:0};beep(180,.12,'sawtooth',.07);if(gap(E)>=99){st='lost';t=0;msg='No way left to the nests'}else{st='you';msg='Your turn: cross one rope'}},
  update(dt){an=Math.min(1,an+dt*4);t+=dt;if(cut)cut.t+=dt;if(st==='foe'&&t>.75)this.foe();if(st==='won'&&t>.9)result('You caught a bird!',[['Ropes crossed',moves],['Win','100 C']],100);if(st==='lost'&&t>1.1)result('Cut off!',[['The monkey cut every way',''],['Ropes crossed',moves]],0)},
  draw(g){beach(g,W,H,.2,.3,.2);g.fillStyle='#8cc07a66';g.fillRect(0,0,W,H);const can=st==='you'?nb(at):[];for(const e of E){const A=N[e.a],B=N[e.b];if(e.cut){if(cut?.e===e&&cut.t<.6){const q=cut.t/.6;g.globalAlpha=1-q;for(const[u,v]of[[A,B],[B,A]])stroke(g,'#e2364a',5,u,[u[0]+(v[0]-u[0])*.45*(1-q),u[1]+(v[1]-u[1])*.45*(1-q)+q*40]);g.globalAlpha=1}continue}const hot=st==='you'&&(e.a===at||e.b===at);stroke(g,'#6b3f1c',hot?8:6,A,B);stroke(g,hot?'#ffe27a':'#c99753',hot?4:3,A,B)}

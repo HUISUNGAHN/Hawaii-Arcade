@@ -40,7 +40,7 @@ function stackGame(){const cm=24,bh=34,W=600,H=640,base=560;let b,mv,drops,cam,p
  const sy=i=>base-i*bh+cam;
  return{w:W,h:H,always:true,
  start(){b=[{x:W/2-7.5*cm,w:15*cm}];drops=[];cam=0;perf=0;end=0;tree=0;flash=0;ready=false;this.next()},
- next(){const t=b.at(-1),l=b.length%2;mv={x:l?-t.w*.5:W-t.w*.5,w:t.w,d:l?1:-1,v:190+Math.min(260,b.length*9)}},
+ next(){const t=b.at(-1),l=b.length%2;mv={x:l?-t.w*.5:W-t.w*.5,w:t.w,d:l?1:-1,v:(190+Math.min(260,b.length*9))*hard()}},
  down(){this.press()},
  press(){if(end||!mv)return;const t=b.at(-1),d=mv.x-t.x,i=b.length;
   if(Math.abs(d)<=cm*.2){b.push({x:t.x,w:t.w});perf++;flash=1;beep(700+Math.min(perf,12)*50,.14)}
@@ -132,7 +132,7 @@ function bridgeGame(){const W=720,H=540,cm=20,GY=360;let gap,x0,len,st,t,rot,px,
  down(){this.press()},up(){this.release()},press(){if(st==='wait')st='grow'},release(){if(st==='grow'){st='tip';t=0}},
  lose(why){const s=total;pay(0);result('Splash!',[[why,''],['Bridges crossed',wins]],s,[['Try again',begin],['All games',home]],true)},
  update(dt){noteT=Math.max(0,noteT-dt);const near=x0+gap*cm;
-  if(st==='grow'){len=Math.min(26,len+dt*8);beep(180+len*22,.03,'sine',.03);if(len>=26)this.release()}
+  if(st==='grow'){len=Math.min(26,len+dt*8*hard());beep(180+len*22,.03,'sine',.03);if(len>=26)this.release()}
   else if(st==='tip'){t+=dt*2.2;rot=Math.min(1,t*t);over=len-gap;if(rot>=1){beep(130,.15);if(over<0){st='drop';t=0;}else{st='walk'}}}
   else if(st==='drop'){t+=dt;rot=1+Math.min(.55,t*1.4);px=Math.min(x0+8,px+dt*130);if(px>=x0+8)fall+=dt*520;if(t>1.5)this.lose(`Too short by ${(-over).toFixed(1)} cm`)}
   else if(st==='walk'){px+=dt*170;if(over>=5&&px>near-30){st='slip';t=0;beep(140,.4,'sawtooth')}else if(px>near+36){st='won';t=0;const k=Math.floor(over/.5+1e-6),c=150-10*k;total+=c;wins++;pay(c);note=k?`${over.toFixed(1)} cm over: +${c} C`:`Perfect! +${c} C`;noteT=2.2}}

@@ -101,6 +101,7 @@ Everything that needs thinking is done by small bots built into the game. They r
 - **Judge Bot** marks quiz answers. It accepts other names, small typos, extra words and numbers written as words.
 - **Rank Bot** makes avatar items for every rank without end.
 - **Repair Bot** corrects errors by itself, small ones too. It looks at the page four times a second, skips a broken frame while the picture stays, lets go of stuck keys, puts back a wrong size or screen, recounts coins and mends damaged progress from a backup. A game that stays broken or freezes is restarted with its score saved where possible. While the home screen is idle it quietly test-plays every game.
+- **Fair Bot** (`js/fair.js`) looks after problems that are not crashes. It works out every prize a second time from the written rules and corrects it when it differs, and it checks the length of the 3-minute games. In 33 games it also makes the next round easier after two poor rounds, or harder after three strong ones, by changing only the speed and aim of enemies and moving parts. Each result has the buttons Too hard, Too easy and Looks wrong.
 - **Fox Bot**, **Racer Bots**, **Horse Bot**, **Tower Bot**, **Code Bot**, **War Bot** and others play against you. Code Bot writes a new program for every map.
 
 ## Files
